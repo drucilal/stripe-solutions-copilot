@@ -167,3 +167,25 @@ class RerankedRetriever:
         # sorted() is stable, so equal scores keep the first-stage order
         ranked = sorted(zip(results, scores, strict=True), key=lambda pair: -pair[1])
         return [replace(result, score=float(score)) for result, score in ranked[:k]]
+
+
+RERANKER_NAME = "cross-encoder/ms-marco-MiniLM-L6-v2"
+
+
+class LocalReranker:
+    """A sentence-transformers cross-encoder running on this machine."""
+
+    def __init__(self, model_name: str = RERANKER_NAME, batch_size: int = 32) -> None:
+        # imported here so the rest of the module works without PyTorch installed
+        from sentence_transformers import CrossEncoder
+
+        self.model_name = model_name
+        self.batch_size = batch_size
+        self._model = CrossEncoder(model_name)
+
+    def score(self, query: str, documents: list[str]) -> list[float]:
+        if not documents:
+            return []
+        pairs = [(query, document) for document in documents]
+        scores = self._model.predict(pairs, batch_size=self.batch_size, show_progress_bar=False)
+        return scores.tolist()

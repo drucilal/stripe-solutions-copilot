@@ -224,3 +224,30 @@ def test_empty_database_gives_no_results(conn):
     assert VectorRetriever(conn, embedder).search("refund") == []
     assert HybridRetriever(conn, embedder).search("refund") == []
     assert RerankedRetriever(HybridRetriever(conn, embedder), FakeReranker()).search("refund") == []
+
+
+@pytest.fixture(scope="module")
+def reranker():
+    pytest.importorskip("sentence_transformers")
+    from copilot.retrieval import LocalReranker
+
+    return LocalReranker()
+
+
+@pytest.mark.slow
+def test_real_reranker_prefers_the_relevant_document(reranker):
+    scores = reranker.score(
+        "How do I give a customer their money back?",
+        [
+            "Webhooks\n\nRegister an endpoint to receive event notifications.",
+            "Refunds\n\nTo refund a payment, create a Refund for the charge.",
+        ],
+    )
+    assert len(scores) == 2
+    assert all(isinstance(score, float) for score in scores)
+    assert scores[1] > scores[0]
+
+
+@pytest.mark.slow
+def test_real_reranker_with_no_documents(reranker):
+    assert reranker.score("anything", []) == []
