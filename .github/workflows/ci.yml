@@ -28,9 +28,10 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: astral-sh/setup-uv@v5
-      - run: uv sync
-      - run: uv run ruff check .
-      - run: uv run pytest
+      # the embed group pulls in PyTorch; tests that need it skip themselves
+      - run: uv sync --no-group embed
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync pytest
 
   secrets:
     runs-on: ubuntu-latest

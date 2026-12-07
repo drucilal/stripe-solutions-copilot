@@ -11,6 +11,9 @@ dependencies = [
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]
+embed = [
+    "sentence-transformers>=5",
+]
 
 [build-system]
 requires = ["hatchling"]
@@ -22,7 +25,11 @@ packages = ["src/copilot"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["src"]
+markers = ["slow: loads the real embedding model"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.uv]
+default-groups = ["dev", "embed"]
