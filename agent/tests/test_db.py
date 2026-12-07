@@ -1,15 +1,12 @@
 """Schema tests. These need the Postgres from docker-compose.yml to be running."""
 
-import os
 from datetime import UTC, datetime
 
 import psycopg
 import pytest
 from pgvector import Vector
 
-from copilot.db import apply_schema, connect, create_vector_index, database_url
-
-TEST_DB = "copilot_test"
+from copilot.db import apply_schema, create_vector_index
 
 
 def axis(i: int) -> Vector:
@@ -17,33 +14,6 @@ def axis(i: int) -> Vector:
     values = [0.0] * 384
     values[i] = 1.0
     return Vector(values)
-
-
-@pytest.fixture(scope="session")
-def test_db_url():
-    try:
-        admin = psycopg.connect(database_url(), autocommit=True, connect_timeout=3)
-    except psycopg.OperationalError as exc:
-        if os.environ.get("CI"):
-            raise
-        pytest.skip(f"Postgres is not running: {exc}")
-
-    admin.execute(f"DROP DATABASE IF EXISTS {TEST_DB}")
-    admin.execute(f"CREATE DATABASE {TEST_DB}")
-    yield database_url().rsplit("/", 1)[0] + f"/{TEST_DB}"
-    admin.execute(f"DROP DATABASE {TEST_DB}")
-    admin.close()
-
-
-@pytest.fixture
-def conn(test_db_url):
-    conn = connect(test_db_url)
-    apply_schema(conn)
-    conn.commit()
-    yield conn
-    # tests never commit, so this leaves the tables empty for the next one
-    conn.rollback()
-    conn.close()
 
 
 def add_document(conn, url="https://docs.stripe.com/payouts.md") -> int:
