@@ -1,0 +1,816 @@
+{
+  "method": "hybrid",
+  "split": "heldout",
+  "tag": "",
+  "date": "2026-12-07",
+  "commit": "e75e764",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker": null,
+  "corpus": {
+    "documents": 480,
+    "chunks": 9005
+  },
+  "settings": {
+    "top_k": 10,
+    "chunk_max_tokens": 400,
+    "chunk_min_tokens": 50,
+    "candidates": 50,
+    "rrf_k": 60,
+    "keyword_match": "any",
+    "heading_weight": true,
+    "ts_rank_normalization": 0,
+    "hnsw_ef_search": 100
+  },
+  "metrics": {
+    "questions": 20,
+    "hit_at_1": 0.5,
+    "hit_at_5": 0.65,
+    "hit_at_5_ci": [
+      0.45,
+      0.85
+    ],
+    "mrr_at_10": 0.5974999999999999,
+    "mrr_at_10_ci": [
+      0.40750000000000003,
+      0.7825
+    ]
+  },
+  "by_type": {
+    "direct": {
+      "questions": 7,
+      "hit_at_1": 0.7142857142857143,
+      "hit_at_5": 0.8571428571428571,
+      "hit_at_5_ci": [
+        0.5714285714285714,
+        1.0
+      ],
+      "mrr_at_10": 0.7857142857142857,
+      "mrr_at_10_ci": [
+        0.5,
+        1.0
+      ]
+    },
+    "hard": {
+      "questions": 5,
+      "hit_at_1": 0.6,
+      "hit_at_5": 1.0,
+      "hit_at_5_ci": [
+        1.0,
+        1.0
+      ],
+      "mrr_at_10": 0.8,
+      "mrr_at_10_ci": [
+        0.6,
+        1.0
+      ]
+    },
+    "paraphrased": {
+      "questions": 8,
+      "hit_at_1": 0.25,
+      "hit_at_5": 0.25,
+      "hit_at_5_ci": [
+        0.0,
+        0.625
+      ],
+      "mrr_at_10": 0.30625,
+      "mrr_at_10_ci": [
+        0.03125,
+        0.65
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 113.2306664949283,
+    "p95": 187.30567743768913,
+    "samples": 60
+  },
+  "questions": [
+    {
+      "id": "q02",
+      "type": "direct",
+      "split": "heldout",
+      "question": "What is the minimum amount I can charge in each currency?",
+      "expected_urls": [
+        "https://docs.stripe.com/currencies.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/currencies",
+        "https://docs.stripe.com/currencies#minimum-and-maximum-charge-amounts",
+        "https://docs.stripe.com/currencies",
+        "https://docs.stripe.com/payouts/multi-currency-settlement",
+        "https://docs.stripe.com/api/charges/create",
+        "https://docs.stripe.com/currencies",
+        "https://docs.stripe.com/payouts",
+        "https://docs.stripe.com/payouts",
+        "https://docs.stripe.com/currencies",
+        "https://docs.stripe.com/payouts"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/currencies.md",
+        "https://docs.stripe.com/currencies.md",
+        "https://docs.stripe.com/currencies.md",
+        "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+        "https://docs.stripe.com/api/charges/create.md",
+        "https://docs.stripe.com/currencies.md",
+        "https://docs.stripe.com/payouts.md",
+        "https://docs.stripe.com/payouts.md",
+        "https://docs.stripe.com/currencies.md",
+        "https://docs.stripe.com/payouts.md"
+      ]
+    },
+    {
+      "id": "q04",
+      "type": "direct",
+      "split": "heldout",
+      "question": "How do I issue a credit note for a finalized invoice from the Dashboard?",
+      "expected_urls": [
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+        "https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+        "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes",
+        "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes",
+        "https://docs.stripe.com/invoicing/integration/workflow-transitions",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md",
+        "https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing.md",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md",
+        "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes.md",
+        "https://docs.stripe.com/invoicing/integration/programmatic-credit-notes.md",
+        "https://docs.stripe.com/invoicing/integration/workflow-transitions.md",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md",
+        "https://docs.stripe.com/invoicing/dashboard/credit-notes.md"
+      ]
+    },
+    {
+      "id": "q06",
+      "type": "direct",
+      "split": "heldout",
+      "question": "What is card testing and how do I protect my checkout against it?",
+      "expected_urls": [
+        "https://docs.stripe.com/disputes/prevention/card-testing.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/disputes/prevention/card-testing#prevent-card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing#control-implementation",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md"
+      ]
+    },
+    {
+      "id": "q08",
+      "type": "direct",
+      "split": "heldout",
+      "question": "How do I use webhooks to track whether a PaymentIntent succeeded or failed?",
+      "expected_urls": [
+        "https://docs.stripe.com/payments/payment-intents/verifying-status.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/payments/payment-methods",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status",
+        "https://docs.stripe.com/payments/payment-methods",
+        "https://docs.stripe.com/testing",
+        "https://docs.stripe.com/connect/manage-connected-account-payouts",
+        "https://docs.stripe.com/testing",
+        "https://docs.stripe.com/events/manage-webhook-endpoints",
+        "https://docs.stripe.com/webhooks"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/payment-methods.md",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status.md",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status.md",
+        "https://docs.stripe.com/payments/payment-intents/verifying-status.md",
+        "https://docs.stripe.com/payments/payment-methods.md",
+        "https://docs.stripe.com/testing.md",
+        "https://docs.stripe.com/connect/manage-connected-account-payouts.md",
+        "https://docs.stripe.com/testing.md",
+        "https://docs.stripe.com/events/manage-webhook-endpoints.md",
+        "https://docs.stripe.com/webhooks.md"
+      ]
+    },
+    {
+      "id": "q10",
+      "type": "direct",
+      "split": "heldout",
+      "question": "How do I make an API call on behalf of a connected account with the Stripe-Account header?",
+      "expected_urls": [
+        "https://docs.stripe.com/connect/authentication.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/treasury/connect/how-treasury-for-platforms-works",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/authentication",
+        "https://docs.stripe.com/connect/design-an-integration",
+        "https://docs.stripe.com/connect/onboarding/quickstart"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/treasury/connect/how-treasury-for-platforms-works.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/authentication.md",
+        "https://docs.stripe.com/connect/design-an-integration.md",
+        "https://docs.stripe.com/connect/onboarding/quickstart.md"
+      ]
+    },
+    {
+      "id": "q12",
+      "type": "direct",
+      "split": "heldout",
+      "question": "How long do ACH and wire transfers take with Treasury for platforms?",
+      "expected_urls": [
+        "https://docs.stripe.com/treasury/connect/money-movement/timelines.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/treasury/connect/legacy/v1/examples/sample-app",
+        "https://docs.stripe.com/get-started/account/add-funds",
+        "https://docs.stripe.com/treasury/connect/how-treasury-for-platforms-works",
+        "https://docs.stripe.com/treasury/connect",
+        "https://docs.stripe.com/payments/bank-transfers",
+        "https://docs.stripe.com/treasury/connect/build-an-integration",
+        "https://docs.stripe.com/payments/bank-transfers",
+        "https://docs.stripe.com/issuing/commercial-compliance",
+        "https://docs.stripe.com/treasury/connect/legacy/v1",
+        "https://docs.stripe.com/treasury/connect/legacy/v1"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/treasury/connect/legacy/v1/examples/sample-app.md",
+        "https://docs.stripe.com/get-started/account/add-funds.md",
+        "https://docs.stripe.com/treasury/connect/how-treasury-for-platforms-works.md",
+        "https://docs.stripe.com/treasury/connect.md",
+        "https://docs.stripe.com/payments/bank-transfers.md",
+        "https://docs.stripe.com/treasury/connect/build-an-integration.md",
+        "https://docs.stripe.com/payments/bank-transfers.md",
+        "https://docs.stripe.com/issuing/commercial-compliance.md",
+        "https://docs.stripe.com/treasury/connect/legacy/v1.md",
+        "https://docs.stripe.com/treasury/connect/legacy/v1.md"
+      ]
+    },
+    {
+      "id": "q14",
+      "type": "direct",
+      "split": "heldout",
+      "question": "What is a PaymentIntent client secret and how do I pass it to the client side?",
+      "expected_urls": [
+        "https://docs.stripe.com/payments/payment-intents.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/payments/payment-intents",
+        "https://docs.stripe.com/payments/payment-intents",
+        "https://docs.stripe.com/payments/payment-intents",
+        "https://docs.stripe.com/payments/save-and-reuse",
+        "https://docs.stripe.com/invoicing/integration",
+        "https://docs.stripe.com/invoicing/integration",
+        "https://docs.stripe.com/identity/verification-sessions",
+        "https://docs.stripe.com/invoicing/integration",
+        "https://docs.stripe.com/invoicing/integration",
+        "https://docs.stripe.com/payments/payment-intents"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/payment-intents.md",
+        "https://docs.stripe.com/payments/payment-intents.md",
+        "https://docs.stripe.com/payments/payment-intents.md",
+        "https://docs.stripe.com/payments/save-and-reuse.md",
+        "https://docs.stripe.com/invoicing/integration.md",
+        "https://docs.stripe.com/invoicing/integration.md",
+        "https://docs.stripe.com/identity/verification-sessions.md",
+        "https://docs.stripe.com/invoicing/integration.md",
+        "https://docs.stripe.com/invoicing/integration.md",
+        "https://docs.stripe.com/payments/payment-intents.md"
+      ]
+    },
+    {
+      "id": "q16",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "I sent money back to a buyer but their card had been closed in the meantime. What happens to that money?",
+      "expected_urls": [
+        "https://docs.stripe.com/refunds.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/refunds",
+        "https://docs.stripe.com/refunds",
+        "https://docs.stripe.com/disputes/prevention/fraud-types",
+        "https://docs.stripe.com/payments/analytics/acceptance",
+        "https://docs.stripe.com/payments/analytics/acceptance",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/issuing/how-issuing-works",
+        "https://docs.stripe.com/disputes/prevention/best-practices#consider-proactively-refunding-suspicious-payments",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/payments/analytics/acceptance"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/refunds.md",
+        "https://docs.stripe.com/refunds.md",
+        "https://docs.stripe.com/disputes/prevention/fraud-types.md",
+        "https://docs.stripe.com/payments/analytics/acceptance.md",
+        "https://docs.stripe.com/payments/analytics/acceptance.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/issuing/how-issuing-works.md",
+        "https://docs.stripe.com/disputes/prevention/best-practices.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/payments/analytics/acceptance.md"
+      ]
+    },
+    {
+      "id": "q18",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "How can my server be told automatically when something happens in my account, such as a charge going through?",
+      "expected_urls": [
+        "https://docs.stripe.com/webhooks.md",
+        "https://docs.stripe.com/events/set-up-events.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/payments/advanced/save-during-payment",
+        "https://docs.stripe.com/invoicing/automatic-charging",
+        "https://docs.stripe.com/payments/advanced/save-during-payment",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/payments/save-and-reuse",
+        "https://docs.stripe.com/invoicing/integration/workflow-transitions",
+        "https://docs.stripe.com/payments/advanced/save-during-payment",
+        "https://docs.stripe.com/invoicing/automatic-charging",
+        "https://docs.stripe.com/invoicing/automatic-charging",
+        "https://docs.stripe.com/invoicing/send-email"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/advanced/save-during-payment.md",
+        "https://docs.stripe.com/invoicing/automatic-charging.md",
+        "https://docs.stripe.com/payments/advanced/save-during-payment.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/payments/save-and-reuse.md",
+        "https://docs.stripe.com/invoicing/integration/workflow-transitions.md",
+        "https://docs.stripe.com/payments/advanced/save-during-payment.md",
+        "https://docs.stripe.com/invoicing/automatic-charging.md",
+        "https://docs.stripe.com/invoicing/automatic-charging.md",
+        "https://docs.stripe.com/invoicing/send-email.md"
+      ]
+    },
+    {
+      "id": "q20",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "I run a platform and want to decide myself when each seller's earnings are sent to their bank, rather than having it happen on a timer.",
+      "expected_urls": [
+        "https://docs.stripe.com/connect/manual-payouts.md",
+        "https://docs.stripe.com/connect/manage-connected-account-payouts.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/capital/reporting",
+        "https://docs.stripe.com/capital/reporting",
+        "https://docs.stripe.com/capital/how-capital-for-platforms-works",
+        "https://docs.stripe.com/treasury/connect/fraud-guide#treasury-for-platforms",
+        "https://docs.stripe.com/treasury/connect/legacy/v1",
+        "https://docs.stripe.com/radar/rules/reference",
+        "https://docs.stripe.com/treasury/connect/build-an-integration",
+        "https://docs.stripe.com/billing/subscriptions/design-an-integration",
+        "https://docs.stripe.com/treasury/connect/fraud-guide#treasury-for-platforms",
+        "https://docs.stripe.com/issuing/commercial-compliance"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/capital/reporting.md",
+        "https://docs.stripe.com/capital/reporting.md",
+        "https://docs.stripe.com/capital/how-capital-for-platforms-works.md",
+        "https://docs.stripe.com/treasury/connect/fraud-guide.md",
+        "https://docs.stripe.com/treasury/connect/legacy/v1.md",
+        "https://docs.stripe.com/radar/rules/reference.md",
+        "https://docs.stripe.com/treasury/connect/build-an-integration.md",
+        "https://docs.stripe.com/billing/subscriptions/design-an-integration.md",
+        "https://docs.stripe.com/treasury/connect/fraud-guide.md",
+        "https://docs.stripe.com/issuing/commercial-compliance.md"
+      ]
+    },
+    {
+      "id": "q22",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "The card reader in my shop keeps going offline. What do our Wi-Fi and firewall have to allow for it to work?",
+      "expected_urls": [
+        "https://docs.stripe.com/terminal/network-requirements.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.2,
+      "retrieved": [
+        "https://docs.stripe.com/terminal/quickstart",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710",
+        "https://docs.stripe.com/terminal/references/testing",
+        "https://docs.stripe.com/terminal/quickstart",
+        "https://docs.stripe.com/payments/cards/overview#automatic-card-updates",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710",
+        "https://docs.stripe.com/payments/cards/overview",
+        "https://docs.stripe.com/terminal/network-requirements#troubleshooting",
+        "https://docs.stripe.com/disputes/prevention/card-testing#prevent-card-testing"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/terminal/quickstart.md",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710.md",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710.md",
+        "https://docs.stripe.com/terminal/references/testing.md",
+        "https://docs.stripe.com/terminal/quickstart.md",
+        "https://docs.stripe.com/payments/cards/overview.md",
+        "https://docs.stripe.com/terminal/readers/stripe-reader-s700-s710.md",
+        "https://docs.stripe.com/payments/cards/overview.md",
+        "https://docs.stripe.com/terminal/network-requirements.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md"
+      ]
+    },
+    {
+      "id": "q24",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "Chargebacks have pushed my account below zero. Can I top it up from my bank?",
+      "expected_urls": [
+        "https://docs.stripe.com/get-started/account/add-funds.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.25,
+      "retrieved": [
+        "https://docs.stripe.com/issuing/adding-funds-to-your-card-program",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers#add-a-payout-method",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers#add-a-payout-method",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+        "https://docs.stripe.com/get-started/account/add-funds",
+        "https://docs.stripe.com/issuing/adding-funds-to-your-card-program",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+        "https://docs.stripe.com/treasury/connect/money-movement/timelines"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/issuing/adding-funds-to-your-card-program.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+        "https://docs.stripe.com/get-started/account/add-funds.md",
+        "https://docs.stripe.com/issuing/adding-funds-to-your-card-program.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+        "https://docs.stripe.com/treasury/connect/money-movement/timelines.md"
+      ]
+    },
+    {
+      "id": "q26",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "When will the money from today's sales actually reach my bank account?",
+      "expected_urls": [
+        "https://docs.stripe.com/payouts.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers#add-a-payout-method",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers#add-a-payout-method",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers#add-a-payout-method"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+        "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md"
+      ]
+    },
+    {
+      "id": "q28",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "A rental shop wants to reserve a deposit on a customer's card at pickup and only take what is owed when the gear comes back. How do I build that?",
+      "expected_urls": [
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "https://docs.stripe.com/issuing/cards/physical#custom-card",
+        "https://docs.stripe.com/issuing/3d-secure",
+        "https://docs.stripe.com/capital/api-integration",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "https://docs.stripe.com/issuing/cards/physical/card-bundle-selections",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "https://docs.stripe.com/issuing/cards/physical"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md",
+        "https://docs.stripe.com/issuing/cards/physical.md",
+        "https://docs.stripe.com/issuing/3d-secure.md",
+        "https://docs.stripe.com/capital/api-integration.md",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md",
+        "https://docs.stripe.com/issuing/cards/physical/card-bundle-selections.md",
+        "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md",
+        "https://docs.stripe.com/issuing/cards/physical.md"
+      ]
+    },
+    {
+      "id": "q30",
+      "type": "paraphrased",
+      "split": "heldout",
+      "question": "Before I debit a customer's bank account, can I check that they have enough money in it?",
+      "expected_urls": [
+        "https://docs.stripe.com/financial-connections/balances.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+        "https://docs.stripe.com/payments/bank-debits",
+        "https://docs.stripe.com/invoicing/ach-direct-debit",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+        "https://docs.stripe.com/payments/bank-debits",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments",
+        "https://docs.stripe.com/payments/bank-transfers",
+        "https://docs.stripe.com/financial-connections/use-cases"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md",
+        "https://docs.stripe.com/payments/bank-debits.md",
+        "https://docs.stripe.com/invoicing/ach-direct-debit.md",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md",
+        "https://docs.stripe.com/payments/bank-debits.md",
+        "https://docs.stripe.com/financial-connections/ach-direct-debit-payments.md",
+        "https://docs.stripe.com/payments/bank-transfers.md",
+        "https://docs.stripe.com/financial-connections/use-cases.md"
+      ]
+    },
+    {
+      "id": "q32",
+      "type": "hard",
+      "split": "heldout",
+      "question": "Before going live, how can I check that my fraud rules block or flag the payments I expect? Are there special test cards for that?",
+      "expected_urls": [
+        "https://docs.stripe.com/radar/testing.md",
+        "https://docs.stripe.com/testing.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/radar/rules",
+        "https://docs.stripe.com/testing#fraud-prevention",
+        "https://docs.stripe.com/radar/testing",
+        "https://docs.stripe.com/radar/rules",
+        "https://docs.stripe.com/radar/testing",
+        "https://docs.stripe.com/radar/rules",
+        "https://docs.stripe.com/radar/rules",
+        "https://docs.stripe.com/radar/testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/radar/testing"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/radar/rules.md",
+        "https://docs.stripe.com/testing.md",
+        "https://docs.stripe.com/radar/testing.md",
+        "https://docs.stripe.com/radar/rules.md",
+        "https://docs.stripe.com/radar/testing.md",
+        "https://docs.stripe.com/radar/rules.md",
+        "https://docs.stripe.com/radar/rules.md",
+        "https://docs.stripe.com/radar/testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/radar/testing.md"
+      ]
+    },
+    {
+      "id": "q34",
+      "type": "hard",
+      "split": "heldout",
+      "question": "I need to refund part of an invoice that had sales tax on it. How do I make sure the tax is adjusted correctly?",
+      "expected_urls": [
+        "https://docs.stripe.com/tax/invoicing/refunds.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/tax/monitoring#refunds-and-threshold-calculations",
+        "https://docs.stripe.com/tax/invoicing/refunds",
+        "https://docs.stripe.com/tax/invoicing/refunds",
+        "https://docs.stripe.com/tax/subscriptions",
+        "https://docs.stripe.com/tax/subscriptions",
+        "https://docs.stripe.com/tax/tax-rates#data-exports",
+        "https://docs.stripe.com/tax/subscriptions",
+        "https://docs.stripe.com/tax/subscriptions",
+        "https://docs.stripe.com/tax/subscriptions",
+        "https://docs.stripe.com/tax/subscriptions"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/tax/monitoring.md",
+        "https://docs.stripe.com/tax/invoicing/refunds.md",
+        "https://docs.stripe.com/tax/invoicing/refunds.md",
+        "https://docs.stripe.com/tax/subscriptions.md",
+        "https://docs.stripe.com/tax/subscriptions.md",
+        "https://docs.stripe.com/tax/tax-rates.md",
+        "https://docs.stripe.com/tax/subscriptions.md",
+        "https://docs.stripe.com/tax/subscriptions.md",
+        "https://docs.stripe.com/tax/subscriptions.md",
+        "https://docs.stripe.com/tax/subscriptions.md"
+      ]
+    },
+    {
+      "id": "q36",
+      "type": "hard",
+      "split": "heldout",
+      "question": "A subscriber wants to switch from the monthly plan to the yearly one halfway through the month. How is the unused time credited and when are they billed next?",
+      "expected_urls": [
+        "https://docs.stripe.com/billing/subscriptions/change-price.md",
+        "https://docs.stripe.com/billing/subscriptions/change.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/billing/subscriptions/change-price#billing-periods",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/billing/subscriptions/change-price.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md"
+      ]
+    },
+    {
+      "id": "q38",
+      "type": "hard",
+      "split": "heldout",
+      "question": "What is the difference between a sandbox and the old test mode, and which should I use for automated tests?",
+      "expected_urls": [
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/sandboxes.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/sandboxes",
+        "https://docs.stripe.com/financial-connections/testing",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/testing-use-cases"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/sandboxes.md",
+        "https://docs.stripe.com/financial-connections/testing.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/testing-use-cases.md"
+      ]
+    },
+    {
+      "id": "q40",
+      "type": "hard",
+      "split": "heldout",
+      "question": "My platform pays out US sellers. Which states need their own 1099-K filing, and how do I get set up to file the forms?",
+      "expected_urls": [
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/get-started-tax-reporting.md",
+        "https://docs.stripe.com/connect/tax-reporting.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/tax-reporting",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/1099-k",
+        "https://docs.stripe.com/connect/tax-reporting",
+        "https://docs.stripe.com/connect/1099-nec"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/tax-reporting.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/1099-k.md",
+        "https://docs.stripe.com/connect/tax-reporting.md",
+        "https://docs.stripe.com/connect/1099-nec.md"
+      ]
+    }
+  ]
+}

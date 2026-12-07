@@ -1,0 +1,813 @@
+{
+  "method": "hybrid",
+  "split": "dev",
+  "tag": "",
+  "date": "2026-12-07",
+  "commit": "e75e764",
+  "embedding_model": "BAAI/bge-small-en-v1.5",
+  "reranker": null,
+  "corpus": {
+    "documents": 480,
+    "chunks": 9005
+  },
+  "settings": {
+    "top_k": 10,
+    "chunk_max_tokens": 400,
+    "chunk_min_tokens": 50,
+    "candidates": 50,
+    "rrf_k": 60,
+    "keyword_match": "any",
+    "heading_weight": true,
+    "ts_rank_normalization": 0,
+    "hnsw_ef_search": 100
+  },
+  "metrics": {
+    "questions": 20,
+    "hit_at_1": 0.65,
+    "hit_at_5": 0.85,
+    "hit_at_5_ci": [
+      0.7,
+      1.0
+    ],
+    "mrr_at_10": 0.7516666666666667,
+    "mrr_at_10_ci": [
+      0.5783333333333334,
+      0.9
+    ]
+  },
+  "by_type": {
+    "direct": {
+      "questions": 8,
+      "hit_at_1": 0.75,
+      "hit_at_5": 1.0,
+      "hit_at_5_ci": [
+        1.0,
+        1.0
+      ],
+      "mrr_at_10": 0.8541666666666666,
+      "mrr_at_10_ci": [
+        0.6666666666666666,
+        1.0
+      ]
+    },
+    "hard": {
+      "questions": 5,
+      "hit_at_1": 0.8,
+      "hit_at_5": 1.0,
+      "hit_at_5_ci": [
+        1.0,
+        1.0
+      ],
+      "mrr_at_10": 0.9,
+      "mrr_at_10_ci": [
+        0.7,
+        1.0
+      ]
+    },
+    "paraphrased": {
+      "questions": 7,
+      "hit_at_1": 0.42857142857142855,
+      "hit_at_5": 0.5714285714285714,
+      "hit_at_5_ci": [
+        0.2857142857142857,
+        1.0
+      ],
+      "mrr_at_10": 0.5285714285714286,
+      "mrr_at_10_ci": [
+        0.19999999999999998,
+        0.8571428571428571
+      ]
+    }
+  },
+  "latency_ms": {
+    "p50": 112.22035397076979,
+    "p95": 183.68463374208656,
+    "samples": 60
+  },
+  "questions": [
+    {
+      "id": "q01",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I cancel a subscription at the end of the current billing period instead of immediately?",
+      "expected_urls": [
+        "https://docs.stripe.com/billing/subscriptions/cancel.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/billing/subscriptions/billing-cycle.md"
+      ]
+    },
+    {
+      "id": "q03",
+      "type": "direct",
+      "split": "dev",
+      "question": "What is the difference between a coupon and a promotion code?",
+      "expected_urls": [
+        "https://docs.stripe.com/billing/subscriptions/coupons.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons#create-a-coupon",
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons#redemption-limits",
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons#promotion-codes",
+        "https://docs.stripe.com/billing/subscriptions/coupons",
+        "https://docs.stripe.com/billing/subscriptions/coupons"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md",
+        "https://docs.stripe.com/billing/subscriptions/coupons.md"
+      ]
+    },
+    {
+      "id": "q05",
+      "type": "direct",
+      "split": "dev",
+      "question": "What are the differences between Standard, Express and Custom connected accounts?",
+      "expected_urls": [
+        "https://docs.stripe.com/connect/accounts.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.3333333333333333,
+      "retrieved": [
+        "https://docs.stripe.com/connect/custom-accounts",
+        "https://docs.stripe.com/connect/standard-accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/custom-accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/accounts",
+        "https://docs.stripe.com/connect/custom-accounts"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/connect/custom-accounts.md",
+        "https://docs.stripe.com/connect/standard-accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/custom-accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/accounts.md",
+        "https://docs.stripe.com/connect/custom-accounts.md"
+      ]
+    },
+    {
+      "id": "q07",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I create a custom block list or allow list in Radar?",
+      "expected_urls": [
+        "https://docs.stripe.com/radar/lists.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/radar/lists",
+        "https://docs.stripe.com/radar",
+        "https://docs.stripe.com/disputes/prevention/best-practices",
+        "https://docs.stripe.com/radar/lists#custom-lists",
+        "https://docs.stripe.com/radar/rules/reference#lists",
+        "https://docs.stripe.com/radar/lists",
+        "https://docs.stripe.com/radar/lists",
+        "https://docs.stripe.com/js",
+        "https://docs.stripe.com/radar/testing",
+        "https://docs.stripe.com/radar/rules"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/radar/lists.md",
+        "https://docs.stripe.com/radar.md",
+        "https://docs.stripe.com/disputes/prevention/best-practices.md",
+        "https://docs.stripe.com/radar/lists.md",
+        "https://docs.stripe.com/radar/rules/reference.md",
+        "https://docs.stripe.com/radar/lists.md",
+        "https://docs.stripe.com/radar/lists.md",
+        "https://docs.stripe.com/js.md",
+        "https://docs.stripe.com/radar/testing.md",
+        "https://docs.stripe.com/radar/rules.md"
+      ]
+    },
+    {
+      "id": "q09",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I embed a pricing table for my subscription plans on my website?",
+      "expected_urls": [
+        "https://docs.stripe.com/payments/checkout/pricing-table.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table#limitations",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table#limitations",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table",
+        "https://docs.stripe.com/payments/checkout/pricing-table"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md",
+        "https://docs.stripe.com/payments/checkout/pricing-table.md"
+      ]
+    },
+    {
+      "id": "q11",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I disconnect a Financial Connections account through the API?",
+      "expected_urls": [
+        "https://docs.stripe.com/financial-connections/disconnections.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/financial-connections/disconnections",
+        "https://docs.stripe.com/financial-connections/disconnections",
+        "https://docs.stripe.com/financial-connections/fundamentals",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts",
+        "https://docs.stripe.com/financial-connections/transactions",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts",
+        "https://docs.stripe.com/financial-connections/transactions",
+        "https://docs.stripe.com/financial-connections/balances"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/financial-connections/disconnections.md",
+        "https://docs.stripe.com/financial-connections/disconnections.md",
+        "https://docs.stripe.com/financial-connections/fundamentals.md",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md",
+        "https://docs.stripe.com/financial-connections/transactions.md",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md",
+        "https://docs.stripe.com/treasury/connect/account-management/connected-accounts.md",
+        "https://docs.stripe.com/financial-connections/transactions.md",
+        "https://docs.stripe.com/financial-connections/balances.md"
+      ]
+    },
+    {
+      "id": "q13",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I redact a VerificationSession to delete the collected identity data?",
+      "expected_urls": [
+        "https://docs.stripe.com/identity/verification-sessions.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/identity/verification-sessions",
+        "https://docs.stripe.com/identity/explaining-identity",
+        "https://docs.stripe.com/identity/verification-sessions",
+        "https://docs.stripe.com/identity/verification-sessions",
+        "https://docs.stripe.com/identity/before-going-live",
+        "https://docs.stripe.com/testing-use-cases",
+        "https://docs.stripe.com/revenue-recognition/data-import/manage-imported-data",
+        "https://docs.stripe.com/identity/access-verification-results",
+        "https://docs.stripe.com/identity/review-tools",
+        "https://docs.stripe.com/identity/verification-sessions"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/identity/verification-sessions.md",
+        "https://docs.stripe.com/identity/explaining-identity.md",
+        "https://docs.stripe.com/identity/verification-sessions.md",
+        "https://docs.stripe.com/identity/verification-sessions.md",
+        "https://docs.stripe.com/identity/before-going-live.md",
+        "https://docs.stripe.com/testing-use-cases.md",
+        "https://docs.stripe.com/revenue-recognition/data-import/manage-imported-data.md",
+        "https://docs.stripe.com/identity/access-verification-results.md",
+        "https://docs.stripe.com/identity/review-tools.md",
+        "https://docs.stripe.com/identity/verification-sessions.md"
+      ]
+    },
+    {
+      "id": "q15",
+      "type": "direct",
+      "split": "dev",
+      "question": "How do I create a buy button from a payment link and embed it on my site?",
+      "expected_urls": [
+        "https://docs.stripe.com/payment-links/buy-button.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/payment-links/share",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button#pass-an-existing-customer",
+        "https://docs.stripe.com/payment-links/buy-button#pass-an-existing-customer",
+        "https://docs.stripe.com/payment-links/buy-button",
+        "https://docs.stripe.com/payment-links/buy-button"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payment-links/share.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md",
+        "https://docs.stripe.com/payment-links/buy-button.md"
+      ]
+    },
+    {
+      "id": "q17",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "My customer's bank turned down their card and I got back a short reason string. Where can I see what each reason means and what I should do about it?",
+      "expected_urls": [
+        "https://docs.stripe.com/declines/codes.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/api/errors",
+        "https://docs.stripe.com/disputes/prevention/card-testing#identify-card-testing",
+        "https://docs.stripe.com/refunds",
+        "https://docs.stripe.com/declines",
+        "https://docs.stripe.com/payments/bank-transfers"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/api/errors.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/refunds.md",
+        "https://docs.stripe.com/declines.md",
+        "https://docs.stripe.com/payments/bank-transfers.md"
+      ]
+    },
+    {
+      "id": "q19",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "I want to keep a shopper's card details now and bill them a few weeks later when they are not on my site. What is the right way to do that?",
+      "expected_urls": [
+        "https://docs.stripe.com/payments/save-and-reuse.md",
+        "https://docs.stripe.com/payments/setup-intents.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.2,
+      "retrieved": [
+        "https://docs.stripe.com/payments/buy-now-pay-later",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/issuing/cards/physical",
+        "https://docs.stripe.com/terminal/features/saving-payment-details/overview",
+        "https://docs.stripe.com/terminal/features/saving-payment-details/overview",
+        "https://docs.stripe.com/payments/save-and-reuse",
+        "https://docs.stripe.com/js",
+        "https://docs.stripe.com/disputes/prevention/best-practices",
+        "https://docs.stripe.com/payments/payment-element/control-billing-details-collection",
+        "https://docs.stripe.com/disputes/prevention/best-practices"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/buy-now-pay-later.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/issuing/cards/physical.md",
+        "https://docs.stripe.com/terminal/features/saving-payment-details/overview.md",
+        "https://docs.stripe.com/terminal/features/saving-payment-details/overview.md",
+        "https://docs.stripe.com/payments/save-and-reuse.md",
+        "https://docs.stripe.com/js.md",
+        "https://docs.stripe.com/disputes/prevention/best-practices.md",
+        "https://docs.stripe.com/payments/payment-element/control-billing-details-collection.md",
+        "https://docs.stripe.com/disputes/prevention/best-practices.md"
+      ]
+    },
+    {
+      "id": "q21",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "Why was nothing added for VAT on a sale to a company in another EU country?",
+      "expected_urls": [
+        "https://docs.stripe.com/tax/zero-tax.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/tax/invoicing/tax-ids#european-value-added-tax-eu-vat-numbers",
+        "https://docs.stripe.com/billing/customer/tax-ids",
+        "https://docs.stripe.com/invoicing/customer/tax-ids",
+        "https://docs.stripe.com/tax/registering",
+        "https://docs.stripe.com/tax/how-tax-works",
+        "https://docs.stripe.com/tax/registering",
+        "https://docs.stripe.com/tax/digital-products",
+        "https://docs.stripe.com/tax/calculating",
+        "https://docs.stripe.com/tax/registering",
+        "https://docs.stripe.com/tax/registering"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/tax/invoicing/tax-ids.md",
+        "https://docs.stripe.com/billing/customer/tax-ids.md",
+        "https://docs.stripe.com/invoicing/customer/tax-ids.md",
+        "https://docs.stripe.com/tax/registering.md",
+        "https://docs.stripe.com/tax/how-tax-works.md",
+        "https://docs.stripe.com/tax/registering.md",
+        "https://docs.stripe.com/tax/digital-products.md",
+        "https://docs.stripe.com/tax/calculating.md",
+        "https://docs.stripe.com/tax/registering.md",
+        "https://docs.stripe.com/tax/registering.md"
+      ]
+    },
+    {
+      "id": "q23",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "An employee lost the company card we gave them. How do I shut it off and get them a new one?",
+      "expected_urls": [
+        "https://docs.stripe.com/issuing/cards/replacements.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/issuing/cards/replacements",
+        "https://docs.stripe.com/issuing/cards/replacements",
+        "https://docs.stripe.com/issuing/cards/replacements",
+        "https://docs.stripe.com/issuing/cards/physical",
+        "https://docs.stripe.com/issuing/manage-fraud",
+        "https://docs.stripe.com/payments/cards/overview",
+        "https://docs.stripe.com/declines/codes#card-decline-codes",
+        "https://docs.stripe.com/issuing/cards/replacements",
+        "https://docs.stripe.com/atlas/signup",
+        "https://docs.stripe.com/disputes/match"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/issuing/cards/replacements.md",
+        "https://docs.stripe.com/issuing/cards/replacements.md",
+        "https://docs.stripe.com/issuing/cards/replacements.md",
+        "https://docs.stripe.com/issuing/cards/physical.md",
+        "https://docs.stripe.com/issuing/manage-fraud.md",
+        "https://docs.stripe.com/payments/cards/overview.md",
+        "https://docs.stripe.com/declines/codes.md",
+        "https://docs.stripe.com/issuing/cards/replacements.md",
+        "https://docs.stripe.com/atlas/signup.md",
+        "https://docs.stripe.com/disputes/match.md"
+      ]
+    },
+    {
+      "id": "q25",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "Some of my subscribers' cards fail when their plan renews. What can run automatically to collect that money before I lose the customer?",
+      "expected_urls": [
+        "https://docs.stripe.com/billing/revenue-recovery.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/billing/revenue-recovery",
+        "https://docs.stripe.com/payments/cards/overview#automatic-card-updates",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/billing/subscriptions/pause-payment",
+        "https://docs.stripe.com/billing/subscriptions/pause-payment",
+        "https://docs.stripe.com/treasury/connect/money-movement/timelines",
+        "https://docs.stripe.com/billing/subscriptions/cancel",
+        "https://docs.stripe.com/tax/customer-locations",
+        "https://docs.stripe.com/tax/invoicing",
+        "https://docs.stripe.com/get-started/use-cases/saas-subscriptions"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/billing/revenue-recovery.md",
+        "https://docs.stripe.com/payments/cards/overview.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+        "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+        "https://docs.stripe.com/treasury/connect/money-movement/timelines.md",
+        "https://docs.stripe.com/billing/subscriptions/cancel.md",
+        "https://docs.stripe.com/tax/customer-locations.md",
+        "https://docs.stripe.com/tax/invoicing.md",
+        "https://docs.stripe.com/get-started/use-cases/saas-subscriptions.md"
+      ]
+    },
+    {
+      "id": "q27",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "Can I put my logo and my own numbering scheme on the bills I send to clients?",
+      "expected_urls": [
+        "https://docs.stripe.com/invoicing/customize.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/payments/advanced/collect-addresses",
+        "https://docs.stripe.com/invoicing/customize",
+        "https://docs.stripe.com/no-code/invoices",
+        "https://docs.stripe.com/payments/advanced/collect-addresses",
+        "https://docs.stripe.com/dashboard/basics",
+        "https://docs.stripe.com/payments/advanced/collect-addresses",
+        "https://docs.stripe.com/no-code/invoices",
+        "https://docs.stripe.com/payments/advanced/collect-addresses",
+        "https://docs.stripe.com/invoicing/no-code-guide",
+        "https://docs.stripe.com/radar/radar-session"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/advanced/collect-addresses.md",
+        "https://docs.stripe.com/invoicing/customize.md",
+        "https://docs.stripe.com/no-code/invoices.md",
+        "https://docs.stripe.com/payments/advanced/collect-addresses.md",
+        "https://docs.stripe.com/dashboard/basics.md",
+        "https://docs.stripe.com/payments/advanced/collect-addresses.md",
+        "https://docs.stripe.com/no-code/invoices.md",
+        "https://docs.stripe.com/payments/advanced/collect-addresses.md",
+        "https://docs.stripe.com/invoicing/no-code-guide.md",
+        "https://docs.stripe.com/radar/radar-session.md"
+      ]
+    },
+    {
+      "id": "q29",
+      "type": "paraphrased",
+      "split": "dev",
+      "question": "If card numbers never touch my server, do I still have card-industry obligations for protecting data, and how do I show I meet them?",
+      "expected_urls": [
+        "https://docs.stripe.com/security/guide.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": false,
+      "reciprocal_rank": 0.0,
+      "retrieved": [
+        "https://docs.stripe.com/security",
+        "https://docs.stripe.com/disputes/prevention/card-testing#prevent-card-testing",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/js",
+        "https://docs.stripe.com/issuing/elements",
+        "https://docs.stripe.com/js",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/issuing/cards/virtual",
+        "https://docs.stripe.com/radar/radar-session",
+        "https://docs.stripe.com/issuing/cards/virtual"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/security.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/js.md",
+        "https://docs.stripe.com/issuing/elements.md",
+        "https://docs.stripe.com/js.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/issuing/cards/virtual.md",
+        "https://docs.stripe.com/radar/radar-session.md",
+        "https://docs.stripe.com/issuing/cards/virtual.md"
+      ]
+    },
+    {
+      "id": "q31",
+      "type": "hard",
+      "split": "dev",
+      "question": "What happens if too many of my customers file chargebacks, and what level do the card networks treat as excessive?",
+      "expected_urls": [
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/measuring.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/match",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/prevention/card-testing",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/monitoring-programs",
+        "https://docs.stripe.com/disputes/measuring#excessive-dispute-activity",
+        "https://docs.stripe.com/disputes/prevention/card-testing"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/match.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/monitoring-programs.md",
+        "https://docs.stripe.com/disputes/measuring.md",
+        "https://docs.stripe.com/disputes/prevention/card-testing.md"
+      ]
+    },
+    {
+      "id": "q33",
+      "type": "hard",
+      "split": "dev",
+      "question": "On my marketplace I create the charge on the platform and transfer funds to the seller. If the buyer disputes it, whose balance is debited?",
+      "expected_urls": [
+        "https://docs.stripe.com/connect/disputes.md",
+        "https://docs.stripe.com/connect/charges.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/connect/disputes",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/connect/disputes",
+        "https://docs.stripe.com/connect/supported-embedded-components/payment-details",
+        "https://docs.stripe.com/connect/disputes",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/connect/disputes",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/connect/charges",
+        "https://docs.stripe.com/connect/charges"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/connect/disputes.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/connect/disputes.md",
+        "https://docs.stripe.com/connect/supported-embedded-components/payment-details.md",
+        "https://docs.stripe.com/connect/disputes.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/connect/disputes.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/connect/charges.md",
+        "https://docs.stripe.com/connect/charges.md"
+      ]
+    },
+    {
+      "id": "q35",
+      "type": "hard",
+      "split": "dev",
+      "question": "How do I move my integration to a newer API version without breaking my webhook handling?",
+      "expected_urls": [
+        "https://docs.stripe.com/upgrades.md",
+        "https://docs.stripe.com/api/versioning.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/upgrades",
+        "https://docs.stripe.com/webhooks",
+        "https://docs.stripe.com/upgrades",
+        "https://docs.stripe.com/api/versioning",
+        "https://docs.stripe.com/upgrades",
+        "https://docs.stripe.com/api/versioning",
+        "https://docs.stripe.com/api/versioning",
+        "https://docs.stripe.com/api/versioning",
+        "https://docs.stripe.com/upgrades",
+        "https://docs.stripe.com/upgrades"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/upgrades.md",
+        "https://docs.stripe.com/webhooks.md",
+        "https://docs.stripe.com/upgrades.md",
+        "https://docs.stripe.com/api/versioning.md",
+        "https://docs.stripe.com/upgrades.md",
+        "https://docs.stripe.com/api/versioning.md",
+        "https://docs.stripe.com/api/versioning.md",
+        "https://docs.stripe.com/api/versioning.md",
+        "https://docs.stripe.com/upgrades.md",
+        "https://docs.stripe.com/upgrades.md"
+      ]
+    },
+    {
+      "id": "q37",
+      "type": "hard",
+      "split": "dev",
+      "question": "How do I let business customers enter their VAT number on the hosted payment page?",
+      "expected_urls": [
+        "https://docs.stripe.com/tax/checkout/tax-ids.md"
+      ],
+      "hit_at_1": false,
+      "hit_at_5": true,
+      "reciprocal_rank": 0.5,
+      "retrieved": [
+        "https://docs.stripe.com/payments/link/invoicing",
+        "https://docs.stripe.com/tax/checkout/tax-ids",
+        "https://docs.stripe.com/invoicing/no-code-guide",
+        "https://docs.stripe.com/payment-links/customize",
+        "https://docs.stripe.com/payments/save-and-reuse",
+        "https://docs.stripe.com/checkout/embedded/quickstart",
+        "https://docs.stripe.com/payment-links/post-payment",
+        "https://docs.stripe.com/billing/quickstart",
+        "https://docs.stripe.com/payment-links/customize",
+        "https://docs.stripe.com/billing/quickstart"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/payments/link/invoicing.md",
+        "https://docs.stripe.com/tax/checkout/tax-ids.md",
+        "https://docs.stripe.com/invoicing/no-code-guide.md",
+        "https://docs.stripe.com/payment-links/customize.md",
+        "https://docs.stripe.com/payments/save-and-reuse.md",
+        "https://docs.stripe.com/checkout/embedded/quickstart.md",
+        "https://docs.stripe.com/payment-links/post-payment.md",
+        "https://docs.stripe.com/billing/quickstart.md",
+        "https://docs.stripe.com/payment-links/customize.md",
+        "https://docs.stripe.com/billing/quickstart.md"
+      ]
+    },
+    {
+      "id": "q39",
+      "type": "hard",
+      "split": "dev",
+      "question": "How does a payment that was disputed and later won show up in my recognised revenue?",
+      "expected_urls": [
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md"
+      ],
+      "hit_at_1": true,
+      "hit_at_5": true,
+      "reciprocal_rank": 1.0,
+      "retrieved": [
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes",
+        "https://docs.stripe.com/revenue-recognition/methodology",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes",
+        "https://docs.stripe.com/disputes/api",
+        "https://docs.stripe.com/payments/afterpay-clearpay",
+        "https://docs.stripe.com/revenue-recognition/data-reconciliation",
+        "https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing",
+        "https://docs.stripe.com/disputes/measuring"
+      ],
+      "retrieved_pages": [
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md",
+        "https://docs.stripe.com/revenue-recognition/methodology.md",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md",
+        "https://docs.stripe.com/revenue-recognition/methodology/refunds-and-disputes.md",
+        "https://docs.stripe.com/disputes/api.md",
+        "https://docs.stripe.com/payments/afterpay-clearpay.md",
+        "https://docs.stripe.com/revenue-recognition/data-reconciliation.md",
+        "https://docs.stripe.com/revenue-recognition/methodology/subscriptions-and-invoicing.md",
+        "https://docs.stripe.com/disputes/measuring.md"
+      ]
+    }
+  ]
+}
