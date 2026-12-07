@@ -27,3 +27,13 @@ class FakeEmbedder:
             vector[bucket % self.dimension] += 1.0
         length = math.sqrt(sum(v * v for v in vector)) or 1.0
         return [v / length for v in vector]
+
+
+class FakeReranker:
+    """Scores a document by how many of the query's words it contains."""
+
+    model_name = "fake-reranker"
+
+    def score(self, query: str, documents: list[str]) -> list[float]:
+        words = set(query.lower().split())
+        return [float(len(words & set(document.lower().split()))) for document in documents]
