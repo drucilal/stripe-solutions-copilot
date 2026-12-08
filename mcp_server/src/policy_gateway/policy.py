@@ -91,6 +91,8 @@ class Decision:
     kind: str | None = None
     rule: str | None = None
     request: NormalizedRequest | None = None
+    # for http rules: the method and path arguments in their canonical form
+    canonical: tuple[tuple[str, str], ...] = ()
 
 
 def lookup(arguments: Any, dotted: str) -> Any:
@@ -134,6 +136,10 @@ class Policy:
             except RequestRejected as error:
                 return Decision(DENY, f"request rejected: {error}")
             kind = READ if request.method in _SAFE_METHODS else WRITE
+            path = request.path + (f"?{request.query}" if request.query else "")
+            canonical = ((http_rule.method_arg, request.method), (http_rule.path_arg, path))
+        else:
+            canonical = ()
 
         matched = [rule for rule in rules if _matches(rule, arguments, request)]
         if not matched:
@@ -149,6 +155,7 @@ class Policy:
             kind=kind or winner.kind,
             rule=winner.name,
             request=request,
+            canonical=canonical,
         )
 
 

@@ -4,6 +4,8 @@ version = "0.0.1"
 description = "An MCP server that proxies another MCP server and applies per-action policy"
 requires-python = "==3.12.*"
 dependencies = [
+    "mcp>=2.3,<3",
+    "psycopg[binary]>=3.2",
     "pyyaml>=6",
 ]
 
@@ -19,8 +21,11 @@ packages = ["src/policy_gateway"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "tests"]
 
 [tool.ruff]
 line-length = 100
 target-version = "py312"
+
+[tool.ruff.lint.isort]
+known-first-party = ["policy_gateway", "fakes"]
