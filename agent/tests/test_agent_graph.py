@@ -195,6 +195,8 @@ BAD_PLANS = [
     (plan(("PostProducts", '["name"]')), "must be a JSON object"),
     (plan(("PostPrices", '{"currency": "usd", "product": "$step_2.id"}')), "do not come before"),
     (plan(), "no steps"),
+    (plan(("PostProducts", '{"name": "x", "description": null}')), "null parameter"),
+    (plan(("PostProducts", '{"name": "x", "tags": [{"a": null}]}')), "null parameter"),
     (plan(*[("PostProducts", '{"name": "x"}')] * 9), "more than 8 steps"),
 ]
 
@@ -387,3 +389,8 @@ def test_verify_checks_the_run_tag():
     report = verify_object(stripe, result, "run_1")
     assert report["found"] is True
     assert report["ok"] is False
+
+
+async def test_values_the_planner_chose_itself_are_reported_as_assumptions(tmp_path):
+    report = await Rig(tmp_path).run(execute=False)
+    assert report["assumptions"] == ["The price is 15.00 USD; the scenario gave none."]

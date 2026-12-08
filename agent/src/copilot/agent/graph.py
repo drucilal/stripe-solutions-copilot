@@ -49,6 +49,7 @@ class State(TypedDict, total=False):
     design: dict
     operations: dict[str, dict]
     plan: list[dict]
+    assumptions: list[str]
     results: list[dict]
     verification: list[dict]
     calls: Annotated[list[dict], operator.add]
@@ -93,7 +94,10 @@ PLAN_INSTRUCTIONS = """\
 Task: write the exact parameters for each step of the outline, as a JSON object per step,
 following the parameter specifications given. To refer to the id of an object created by an
 earlier step use the string "$step_N.id". Do not set metadata; it is added for you.
-Keep the same step ids and operation ids as the outline."""
+Keep the same step ids and operation ids as the outline.
+Never write null: leave out a parameter you are not setting, and do not set optional
+parameters to their default values. If the scenario does not give a value the call needs
+(a name, an amount, a currency), choose a plain placeholder and list it under assumptions."""
 
 REPAIR_INSTRUCTIONS = """\
 Task: one API call was rejected. Using the error message and the parameter specification,
@@ -132,6 +136,14 @@ def references(value: Any) -> set[str]:
     return set()
 
 
+def has_null(value: Any) -> bool:
+    if isinstance(value, dict):
+        return any(has_null(item) for item in value.values())
+    if isinstance(value, list):
+        return any(has_null(item) for item in value)
+    return value is None
+
+
 def resolve(value: Any, ids: dict[str, str]) -> Any:
     if isinstance(value, str):
         match = _REFERENCE.match(value)
@@ -157,6 +169,8 @@ def validate_plan(plan: Plan, allowed: dict[str, dict], required: dict[str, set[
         if step.operation_id not in allowed:
             raise ValueError(f"{step.id} uses an operation that was not offered")
         parameters = parse_parameters(step.parameters_json)
+        if has_null(parameters):
+            raise ValueError(f"{step.id} has a null parameter value")
         missing = sorted(required[step.operation_id] - set(parameters))
         if missing:
             raise ValueError(f"{step.id} is missing required parameters: {missing}")
@@ -300,7 +314,12 @@ def build_graph(deps: Deps):
             steps = validate_plan(written, {name: offered[name] for name in specs}, required)
         except (ModelError, OperationError, ValueError) as error:
             return {"errors": [f"planning failed: {error}"], "calls": calls}
-        return {"plan": steps, "operations": offered, "calls": calls}
+        return {
+            "plan": steps,
+            "assumptions": written.assumptions,
+            "operations": offered,
+            "calls": calls,
+        }
 
     async def execute(state: State) -> dict:
         run_id = state["run_id"]
@@ -395,6 +414,7 @@ def build_graph(deps: Deps):
                 "sources": [{"id": s["id"], "url": s["url"]} for s in state.get("sources", [])],
                 "design": state.get("design"),
                 "plan": state.get("plan", []),
+                "assumptions": state.get("assumptions", []),
                 "results": results,
                 "verification": verification,
                 "verified": bool(verification) and all(v.get("ok") for v in verification),

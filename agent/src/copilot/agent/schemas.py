@@ -66,6 +66,10 @@ class PlanStep(BaseModel):
 
 class Plan(BaseModel):
     steps: list[PlanStep]
+    assumptions: list[str] = Field(
+        description="Every value you chose because the scenario did not give it, such as a "
+        "product name or an amount. Empty if there are none."
+    )
 
 
 class StepParameters(BaseModel):

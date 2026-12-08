@@ -206,7 +206,8 @@ def plan(*steps: tuple[str, str]) -> Plan:
             "steps": [
                 {"id": f"step_{n}", "operation_id": op, "purpose": "p", "parameters_json": params}
                 for n, (op, params) in enumerate(steps, start=1)
-            ]
+            ],
+            "assumptions": ["The price is 15.00 USD; the scenario gave none."],
         }
     )
 
