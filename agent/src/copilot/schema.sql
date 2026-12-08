@@ -32,3 +32,20 @@ CREATE TABLE IF NOT EXISTS chunks (
 );
 
 CREATE INDEX IF NOT EXISTS chunks_search_tsv_idx ON chunks USING gin (search_tsv);
+
+-- One row per model call made by the agent, for token and cost accounting.
+CREATE TABLE IF NOT EXISTS model_calls (
+    id                 bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    created_at         timestamptz NOT NULL DEFAULT now(),
+    run_id             text NOT NULL,
+    node               text NOT NULL,
+    model              text NOT NULL,
+    input_tokens       integer NOT NULL,   -- not cached
+    cache_write_tokens integer NOT NULL,
+    cache_read_tokens  integer NOT NULL,
+    output_tokens      integer NOT NULL,
+    cost_usd           double precision NOT NULL,
+    latency_ms         integer NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS model_calls_run_id_idx ON model_calls (run_id);

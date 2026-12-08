@@ -44,7 +44,7 @@ def test_schema_can_be_applied_twice(conn):
     tables = conn.execute(
         "SELECT tablename FROM pg_tables WHERE schemaname = 'public' ORDER BY tablename"
     ).fetchall()
-    assert tables == [("chunks",), ("documents",)]
+    assert tables == [("chunks",), ("documents",), ("model_calls",)]
 
 
 def test_nearest_neighbours_by_cosine_distance(conn):
