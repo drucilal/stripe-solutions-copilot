@@ -1,0 +1,1335 @@
+{
+ "split": "heldout2",
+ "date": "2026-12-07",
+ "commit": "8ceccd3",
+ "model": "claude-haiku-5-5",
+ "embedding_model": "BAAI/bge-small-en-v1.5",
+ "overall": {
+  "before": {
+   "questions": 20,
+   "hit_at_1": 0.45,
+   "hit_at_5": 0.55,
+   "hit_at_5_ci": [
+    0.35,
+    0.75
+   ],
+   "mrr_at_10": 0.525,
+   "mrr_at_10_ci": [
+    0.33333333333333337,
+    0.7333333333333333
+   ]
+  },
+  "after": {
+   "questions": 20,
+   "hit_at_1": 0.45,
+   "hit_at_5": 0.8,
+   "hit_at_5_ci": [
+    0.6,
+    0.95
+   ],
+   "mrr_at_10": 0.625,
+   "mrr_at_10_ci": [
+    0.4666666666666667,
+    0.7833333333333333
+   ]
+  },
+  "difference": {
+   "hit_at_5": 0.25,
+   "hit_at_5_ci": [
+    -0.05,
+    0.55
+   ],
+   "mrr_at_10": 0.09999999999999998,
+   "mrr_at_10_ci": [
+    -0.19166666666666668,
+    0.38333333333333336
+   ]
+  }
+ },
+ "by_type": {
+  "hard": {
+   "before": {
+    "questions": 8,
+    "hit_at_1": 0.75,
+    "hit_at_5": 0.75,
+    "hit_at_5_ci": [
+     0.375,
+     1.0
+    ],
+    "mrr_at_10": 0.7708333333333334,
+    "mrr_at_10_ci": [
+     0.4583333333333333,
+     1.0
+    ]
+   },
+   "after": {
+    "questions": 8,
+    "hit_at_1": 0.375,
+    "hit_at_5": 0.875,
+    "hit_at_5_ci": [
+     0.625,
+     1.0
+    ],
+    "mrr_at_10": 0.6458333333333334,
+    "mrr_at_10_ci": [
+     0.4583333333333333,
+     0.8333333333333334
+    ]
+   },
+   "difference": {
+    "hit_at_5": 0.125,
+    "hit_at_5_ci": [
+     -0.25,
+     0.5
+    ],
+    "mrr_at_10": -0.125,
+    "mrr_at_10_ci": [
+     -0.45833333333333337,
+     0.2916666666666667
+    ]
+   }
+  },
+  "paraphrased": {
+   "before": {
+    "questions": 12,
+    "hit_at_1": 0.25,
+    "hit_at_5": 0.4166666666666667,
+    "hit_at_5_ci": [
+     0.16666666666666666,
+     0.75
+    ],
+    "mrr_at_10": 0.3611111111111111,
+    "mrr_at_10_ci": [
+     0.13888888888888887,
+     0.625
+    ]
+   },
+   "after": {
+    "questions": 12,
+    "hit_at_1": 0.5,
+    "hit_at_5": 0.75,
+    "hit_at_5_ci": [
+     0.5,
+     1.0
+    ],
+    "mrr_at_10": 0.611111111111111,
+    "mrr_at_10_ci": [
+     0.3611111111111111,
+     0.8472222222222222
+    ]
+   },
+   "difference": {
+    "hit_at_5": 0.3333333333333333,
+    "hit_at_5_ci": [
+     -0.08333333333333333,
+     0.75
+    ],
+    "mrr_at_10": 0.24999999999999994,
+    "mrr_at_10_ci": [
+     -0.1527777777777778,
+     0.625
+    ]
+   }
+  }
+ },
+ "latency_ms": {
+  "before": {
+   "p50": 40.09710450191051,
+   "p95": 109.54688569181603
+  },
+  "after": {
+   "p50": 1160.4995414516889,
+   "p95": 1991.357562812558
+  }
+ },
+ "rewrite_per_query": {
+  "cost_usd": 6.1209e-05,
+  "input_tokens": 126.0,
+  "cache_write_tokens": 63.6,
+  "cache_read_tokens": 1208.4,
+  "output_tokens": 57.15,
+  "model_latency_ms_p50": 1009.5,
+  "model_latency_ms_p95": 1778.2000000000003
+ },
+ "total_cost_usd": 0.00122418,
+ "questions": [
+  {
+   "id": "q41",
+   "type": "paraphrased",
+   "question": "One of my members will be abroad for two months. Can I stop charging them for that stretch without ending their plan, and have billing start again by itself afterwards?",
+   "queries": [
+    "pause collection subscriptions",
+    "subscription schedules resume billing automatically",
+    "Stripe Billing subscription pause and resume"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/billing/subscriptions/pause-payment.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/disputes/monitoring-programs.md",
+     "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit.md",
+     "https://docs.stripe.com/billing/subscriptions/change-price.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/billing/subscriptions/cancel.md",
+     "https://docs.stripe.com/billing/subscriptions/change-price.md",
+     "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md"
+    ],
+    "latency_ms": 90.86654195562005
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+     "https://docs.stripe.com/billing/subscriptions/cancel.md",
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md",
+     "https://docs.stripe.com/invoicing/no-code-guide.md",
+     "https://docs.stripe.com/api/subscriptions/object.md",
+     "https://docs.stripe.com/billing.md",
+     "https://docs.stripe.com/billing/subscriptions/pause-payment.md"
+    ],
+    "latency_ms": 2644.368958006613
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 128,
+    "cache_write_tokens": 1272,
+    "cache_read_tokens": 0,
+    "output_tokens": 50,
+    "cost_usd": 0.0001968,
+    "latency_ms": 2276
+   }
+  },
+  {
+   "id": "q42",
+   "type": "paraphrased",
+   "question": "When a shopper types the three digits from the back of their card and their postcode, can I see whether those matched what their bank has on record?",
+   "queries": [
+    "card verification code check result CVC check",
+    "address verification postal code check AVS Radar"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/disputes/prevention/verification.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/issuing/manage-fraud.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/radar/rules/supported-attributes.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md"
+    ],
+    "latency_ms": 162.85316704306751
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/disputes/prevention/verification.md",
+     "https://docs.stripe.com/disputes/prevention/verification.md",
+     "https://docs.stripe.com/radar/rules.md",
+     "https://docs.stripe.com/testing.md",
+     "https://docs.stripe.com/disputes/prevention/verification.md",
+     "https://docs.stripe.com/testing.md",
+     "https://docs.stripe.com/radar/rules/reference.md",
+     "https://docs.stripe.com/payments/analytics/acceptance.md",
+     "https://docs.stripe.com/radar/rules.md",
+     "https://docs.stripe.com/radar/rules/supported-attributes.md"
+    ],
+    "latency_ms": 1465.2059580087662
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 119,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 35,
+    "cost_usd": 4.212e-05,
+    "latency_ms": 1262
+   }
+  },
+  {
+   "id": "q43",
+   "type": "paraphrased",
+   "question": "On the page where people pay, I'd like to suggest a related extra item that they can add to their order with one click. How do I set that up?",
+   "queries": [
+    "Checkout Session upsell one-click add-on line item",
+    "Checkout Session optional line items",
+    "Stripe Checkout add items to order before payment"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/payments/checkout/cross-sells.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/billing/subscriptions/design-an-integration.md",
+     "https://docs.stripe.com/climate/orders/quickstart.md",
+     "https://docs.stripe.com/billing/quickstart.md",
+     "https://docs.stripe.com/billing/quickstart.md",
+     "https://docs.stripe.com/billing/quickstart.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/payments/link/payment-element-link.md",
+     "https://docs.stripe.com/billing/quickstart.md"
+    ],
+    "latency_ms": 53.19508397951722
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/payments/checkout/cross-sells.md",
+     "https://docs.stripe.com/api/checkout/sessions/create.md",
+     "https://docs.stripe.com/billing/quickstart.md",
+     "https://docs.stripe.com/payments/quickstart.md",
+     "https://docs.stripe.com/api/payment-link/object.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/payments/checkout/migrating-prices.md",
+     "https://docs.stripe.com/api/checkout/sessions/create.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/billing/quickstart.md"
+    ],
+    "latency_ms": 1447.0475829029456
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 120,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 55,
+    "cost_usd": 5.222e-05,
+    "latency_ms": 1094
+   }
+  },
+  {
+   "id": "q44",
+   "type": "paraphrased",
+   "question": "The sellers on my platform keep asking me how much they have made and when their money will arrive. Is there a ready-made place they can log in and see that for themselves, so I don't have to build it?",
+   "queries": [
+    "Connect embedded components for connected account balances and payouts",
+    "Connect Express dashboard for connected accounts to view balance and payouts",
+    "Connect connected account payout schedule and balance transactions"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/connect/express-dashboard.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/capital/reporting.md",
+     "https://docs.stripe.com/connect/marketplace.md",
+     "https://docs.stripe.com/checkout/embedded/quickstart.md",
+     "https://docs.stripe.com/connect/platform-pricing-tools.md",
+     "https://docs.stripe.com/payments/quickstart.md",
+     "https://docs.stripe.com/payments/quickstart.md",
+     "https://docs.stripe.com/invoicing/products-prices.md",
+     "https://docs.stripe.com/treasury/connect/build-an-integration.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/connect/saas/quickstart.md"
+    ],
+    "latency_ms": 106.74129193648696
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/connect/design-an-integration.md",
+     "https://docs.stripe.com/connect/express-dashboard.md",
+     "https://docs.stripe.com/capital/connect-integration.md",
+     "https://docs.stripe.com/treasury/connect/prebuilt-embedded-finance.md",
+     "https://docs.stripe.com/connect/design-an-integration.md",
+     "https://docs.stripe.com/connect/manage-connected-account-payouts.md",
+     "https://docs.stripe.com/connect/authentication.md",
+     "https://docs.stripe.com/connect/interactive-platform-guide.md",
+     "https://docs.stripe.com/connect/express-dashboard.md",
+     "https://docs.stripe.com/connect/disputes.md"
+    ],
+    "latency_ms": 1232.4421250047162
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 138,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 70,
+    "cost_usd": 6.152000000000001e-05,
+    "latency_ms": 1073
+   }
+  },
+  {
+   "id": "q45",
+   "type": "paraphrased",
+   "question": "After someone taps their card at my counter, how do I give them proof of what they bought, either by email or on paper?",
+   "queries": [
+    "Terminal receipts email printed receipt",
+    "Terminal reader collect payment and print receipt",
+    "Stripe receipts for payments emailed to customer"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/terminal/features/receipts.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/terminal/quickstart.md",
+     "https://docs.stripe.com/terminal/payments/ready-made-apps.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/checkout/quickstart.md",
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/dashboard/mobile.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/identity/explaining-identity.md"
+    ],
+    "latency_ms": 32.85166691057384
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.3333333333333333,
+    "retrieved_pages": [
+     "https://docs.stripe.com/terminal/payments/ready-made-apps.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/terminal/payments/setup-reader.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/terminal/features/apps-on-devices/build.md",
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/terminal/features/receipts.md",
+     "https://docs.stripe.com/terminal/payments/setup-reader.md"
+    ],
+    "latency_ms": 1036.5080419788137
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 114,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 57,
+    "cost_usd": 5.262000000000001e-05,
+    "latency_ms": 915
+   }
+  },
+  {
+   "id": "q46",
+   "type": "paraphrased",
+   "question": "My company is in the UK but I also sell in euros and dollars. Can I keep what I earn in each of those and have it sent to bank accounts held in the same money, instead of everything being converted to pounds?",
+   "queries": [
+    "Stripe multi-currency balances and payouts in non-default currencies",
+    "Stripe payouts to bank account in a currency other than the account default currency",
+    "Stripe presentment currencies and settlement currency for UK accounts"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/payouts/multi-currency-settlement.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/payouts.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/examples/multi-financial-accounts.md"
+    ],
+    "latency_ms": 31.23645903542638
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+     "https://docs.stripe.com/payouts.md",
+     "https://docs.stripe.com/currencies.md",
+     "https://docs.stripe.com/payouts.md",
+     "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+     "https://docs.stripe.com/payouts/multi-currency-settlement.md",
+     "https://docs.stripe.com/connect/manual-payouts.md",
+     "https://docs.stripe.com/connect/manage-connected-account-payouts.md",
+     "https://docs.stripe.com/revenue-recognition/methodology/multi-currency.md",
+     "https://docs.stripe.com/payouts.md"
+    ],
+    "latency_ms": 1289.0174159482121
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 144,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 79,
+    "cost_usd": 6.662000000000001e-05,
+    "latency_ms": 1157
+   }
+  },
+  {
+   "id": "q47",
+   "type": "paraphrased",
+   "question": "A client got my bill today and wants to arrange now for the money to leave their account on the 28th. Can they set that up themselves from the page I sent them?",
+   "queries": [
+    "Stripe invoice payment scheduled future date",
+    "Stripe Payment Link customer pays invoice",
+    "Stripe Checkout Session pay invoice later"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.3333333333333333,
+    "retrieved_pages": [
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/api/subscriptions/object.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md"
+    ],
+    "latency_ms": 30.12704208958894
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/payments/link/invoicing.md",
+     "https://docs.stripe.com/api/checkout/sessions/create.md",
+     "https://docs.stripe.com/invoicing/scheduled-finalization.md",
+     "https://docs.stripe.com/payments/link/invoicing.md",
+     "https://docs.stripe.com/api/invoices.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/no-code/invoices.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md"
+    ],
+    "latency_ms": 1119.662499983795
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 127,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 60,
+    "cost_usd": 5.542e-05,
+    "latency_ms": 978
+   }
+  },
+  {
+   "id": "q48",
+   "type": "paraphrased",
+   "question": "For orders that look suspicious I want a person to look at them before any money is actually taken from the buyer. How do I combine those two steps?",
+   "queries": [
+    "Radar manual review rules to hold payments for review",
+    "PaymentIntent capture_method manual authorize then capture",
+    "Radar rules block or review payments risk level"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/radar/reviews/auth-and-capture.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/disputes/prevention/best-practices.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/disputes/prevention/best-practices.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/radar/analytics/fraud-insights.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/disputes/prevention/best-practices.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md",
+     "https://docs.stripe.com/disputes/prevention/identifying-fraud.md"
+    ],
+    "latency_ms": 36.60583298187703
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/disputes/prevention/best-practices.md",
+     "https://docs.stripe.com/terminal/quickstart.md",
+     "https://docs.stripe.com/disputes/prevention/best-practices.md",
+     "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method.md",
+     "https://docs.stripe.com/payments/analytics/acceptance.md",
+     "https://docs.stripe.com/radar/rules.md",
+     "https://docs.stripe.com/terminal/quickstart.md",
+     "https://docs.stripe.com/radar/risk-settings.md",
+     "https://docs.stripe.com/radar/rules/reference.md",
+     "https://docs.stripe.com/radar/risk-settings.md"
+    ],
+    "latency_ms": 1098.1919580865651
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 122,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 60,
+    "cost_usd": 5.492e-05,
+    "latency_ms": 972
+   }
+  },
+  {
+   "id": "q49",
+   "type": "paraphrased",
+   "question": "I now have permits to charge sales tax in three more US states. Where do I record that so the right amounts start being added in those places?",
+   "queries": [
+    "Stripe Tax tax registration add new state",
+    "Stripe Tax calculate US sales tax for customer location"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/tax/registering.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/tax-customizations.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/tax/how-tax-works.md",
+     "https://docs.stripe.com/tax/use-stripe-to-register/united-states.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/tax/testing.md",
+     "https://docs.stripe.com/tax/tax-rates.md",
+     "https://docs.stripe.com/tax/subscriptions.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/tax/use-stripe-to-register/united-states.md"
+    ],
+    "latency_ms": 29.746917076408863
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.16666666666666666,
+    "retrieved_pages": [
+     "https://docs.stripe.com/use-stripe-apps/woocommerce/configuration.md",
+     "https://docs.stripe.com/tax/customer-locations.md",
+     "https://docs.stripe.com/tax/testing.md",
+     "https://docs.stripe.com/tax/subscriptions/update.md",
+     "https://docs.stripe.com/tax/subscriptions.md",
+     "https://docs.stripe.com/tax/customer-locations.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/invoicing/taxes.md",
+     "https://docs.stripe.com/tax/use-stripe-to-register/united-states.md",
+     "https://docs.stripe.com/tax/payment-intent.md"
+    ],
+    "latency_ms": 871.2634579855949
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 118,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 45,
+    "cost_usd": 4.702e-05,
+    "latency_ms": 788
+   }
+  },
+  {
+   "id": "q50",
+   "type": "paraphrased",
+   "question": "Some clients forget to pay what they owe me. Can they be nudged automatically a few days before and after the due date?",
+   "queries": [
+    "Stripe Invoices automatic reminders before and after due date",
+    "Stripe Invoices overdue payment reminders email"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/invoicing/send-email.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/invoicing/no-code-guide.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/invoicing/integration/workflow-transitions.md",
+     "https://docs.stripe.com/capital/how-capital-for-platforms-works.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/api/invoices.md",
+     "https://docs.stripe.com/no-code/invoices.md",
+     "https://docs.stripe.com/invoicing/integration/quickstart.md",
+     "https://docs.stripe.com/invoicing/integration/automatic-advancement-collection.md",
+     "https://docs.stripe.com/invoicing/scheduled-finalization.md"
+    ],
+    "latency_ms": 42.049334035255015
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.3333333333333333,
+    "retrieved_pages": [
+     "https://docs.stripe.com/invoicing/no-code-guide.md",
+     "https://docs.stripe.com/invoicing/hosted-invoice-page/scheduled-payments.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/invoicing/integration/automatic-advancement-collection.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/no-code/invoices.md",
+     "https://docs.stripe.com/api/invoices.md",
+     "https://docs.stripe.com/invoicing/send-email.md",
+     "https://docs.stripe.com/invoicing/send-email.md"
+    ],
+    "latency_ms": 987.5487080579624
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 116,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 48,
+    "cost_usd": 4.832e-05,
+    "latency_ms": 871
+   }
+  },
+  {
+   "id": "q51",
+   "type": "paraphrased",
+   "question": "My software costs a fixed price per person each month. How do I bill one company for twelve people on a single plan, and change the number when they hire more staff?",
+   "queries": [
+    "Subscription with recurring Price per unit quantity",
+    "Update subscription quantity with proration",
+    "Checkout Session for subscription mode"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/billing/subscriptions/quantities.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/design-an-integration.md",
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/design-an-integration.md",
+     "https://docs.stripe.com/billing/subscriptions/design-an-integration.md",
+     "https://docs.stripe.com/projects.md",
+     "https://docs.stripe.com/invoicing/multi-currency-customers.md",
+     "https://docs.stripe.com/no-code/quotes.md"
+    ],
+    "latency_ms": 37.09524997975677
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/coupons.md",
+     "https://docs.stripe.com/payments/checkout/migrating-prices.md",
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/change-price.md",
+     "https://docs.stripe.com/payments/subscriptions.md",
+     "https://docs.stripe.com/billing/subscriptions/quantities.md",
+     "https://docs.stripe.com/billing/subscriptions/change-price.md",
+     "https://docs.stripe.com/checkout/elements-with-checkout-sessions-api/changelog.md",
+     "https://docs.stripe.com/products-prices/pricing-models.md"
+    ],
+    "latency_ms": 1956.9885420128703
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 125,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 52,
+    "cost_usd": 5.122e-05,
+    "latency_ms": 1752
+   }
+  },
+  {
+   "id": "q52",
+   "type": "paraphrased",
+   "question": "My previous processor closed my account and now every other provider turns me down. Is there an industry blacklist I have been put on, and can I get taken off it?",
+   "queries": [
+    "Stripe account application declined or restricted",
+    "Stripe prohibited and restricted businesses list",
+    "Stripe Radar fraud rules and account risk review"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/disputes/match.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/disputes/match.md",
+     "https://docs.stripe.com/disputes/match.md",
+     "https://docs.stripe.com/declines/codes.md",
+     "https://docs.stripe.com/get-started/data-migrations/pan-import.md",
+     "https://docs.stripe.com/disputes/match.md",
+     "https://docs.stripe.com/disputes/match.md",
+     "https://docs.stripe.com/disputes/match.md",
+     "https://docs.stripe.com/connect/accounts-v2.md",
+     "https://docs.stripe.com/changelog.md",
+     "https://docs.stripe.com/financial-connections/disconnections.md"
+    ],
+    "latency_ms": 30.10333306156099
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/declines/codes.md",
+     "https://docs.stripe.com/issuing/marketing-guidance-europe-uk.md",
+     "https://docs.stripe.com/radar/rules.md",
+     "https://docs.stripe.com/dashboard/mobile.md",
+     "https://docs.stripe.com/payments/bank-transfers.md",
+     "https://docs.stripe.com/radar.md",
+     "https://docs.stripe.com/get-started/data-migrations/pan-import.md",
+     "https://docs.stripe.com/payments/affirm.md",
+     "https://docs.stripe.com/radar/risk-settings.md",
+     "https://docs.stripe.com/declines/codes.md"
+    ],
+    "latency_ms": 1221.6412920122966
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 126,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 58,
+    "cost_usd": 5.432e-05,
+    "latency_ms": 1041
+   }
+  },
+  {
+   "id": "q53",
+   "type": "hard",
+   "question": "How do I have sales tax worked out and added automatically for people who pay through a payment link?",
+   "queries": [
+    "Stripe Tax automatic tax calculation Payment Links",
+    "Stripe Tax tax registrations collect sales tax"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/tax/payment-links.md",
+    "https://docs.stripe.com/payment-links/customize.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/payment-links.md",
+     "https://docs.stripe.com/tax/payment-links.md",
+     "https://docs.stripe.com/tax/payment-links.md",
+     "https://docs.stripe.com/payment-links/customize.md",
+     "https://docs.stripe.com/tax/set-up.md",
+     "https://docs.stripe.com/payment-links/customize.md",
+     "https://docs.stripe.com/tax/set-up.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/tax-for-platforms.md",
+     "https://docs.stripe.com/tax/set-up.md"
+    ],
+    "latency_ms": 44.05774991028011
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/payment-links.md",
+     "https://docs.stripe.com/tax/use-stripe-to-register/united-states.md",
+     "https://docs.stripe.com/payment-links/customize.md",
+     "https://docs.stripe.com/payments/checkout/taxes.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/subscriptions.md",
+     "https://docs.stripe.com/tax/tax-for-platforms.md",
+     "https://docs.stripe.com/tax/how-tax-works.md",
+     "https://docs.stripe.com/tax/payment-links.md",
+     "https://docs.stripe.com/tax/payment-intent.md"
+    ],
+    "latency_ms": 1741.809249936603
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 108,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 50,
+    "cost_usd": 4.852e-05,
+    "latency_ms": 1513
+   }
+  },
+  {
+   "id": "q54",
+   "type": "hard",
+   "question": "How do I get my own company's VAT number printed on the invoices I send, and choose which number is used by default?",
+   "queries": [
+    "Stripe Tax tax registration VAT number",
+    "Stripe invoice customer tax IDs default",
+    "Stripe invoice settings footer tax number"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/invoicing/taxes/account-tax-ids.md",
+    "https://docs.stripe.com/tax/invoicing/tax-ids.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.16666666666666666,
+    "retrieved_pages": [
+     "https://docs.stripe.com/invoicing/customize.md",
+     "https://docs.stripe.com/no-code/invoices.md",
+     "https://docs.stripe.com/tax/checkout/tax-ids.md",
+     "https://docs.stripe.com/invoicing/integration.md",
+     "https://docs.stripe.com/invoicing/no-code-guide.md",
+     "https://docs.stripe.com/invoicing/taxes/account-tax-ids.md",
+     "https://docs.stripe.com/invoicing/integration.md",
+     "https://docs.stripe.com/tax/invoicing/tax-ids.md",
+     "https://docs.stripe.com/tax/invoicing.md",
+     "https://docs.stripe.com/invoicing/taxes.md"
+    ],
+    "latency_ms": 26.59512497484684
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/tax/invoicing/tax-ids.md",
+     "https://docs.stripe.com/invoicing/customize.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/tax/invoicing/tax-ids.md",
+     "https://docs.stripe.com/connect/get-started-tax-reporting.md",
+     "https://docs.stripe.com/tax/registering.md",
+     "https://docs.stripe.com/api/invoices/object.md",
+     "https://docs.stripe.com/invoicing/customize.md",
+     "https://docs.stripe.com/tax/registering.md"
+    ],
+    "latency_ms": 1065.9962079767138
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 113,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 57,
+    "cost_usd": 5.2520000000000005e-05,
+    "latency_ms": 895
+   }
+  },
+  {
+   "id": "q55",
+   "type": "hard",
+   "question": "My platform pays independent contractors in the US. Which states want their own copy of the form for non-employee pay, and by what date?",
+   "queries": [
+    "Connect connected account Form 1099-NEC state filing requirements",
+    "Connect tax reporting 1099 forms for connected accounts",
+    "Connect payouts to contractors US tax reporting"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/connect/1099-nec.md"
+   ],
+   "before": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/1099-k.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/1099-k.md",
+     "https://docs.stripe.com/connect/1099-k.md",
+     "https://docs.stripe.com/connect/get-started-tax-reporting.md",
+     "https://docs.stripe.com/connect/1099-k.md",
+     "https://docs.stripe.com/connect/tax-reporting.md"
+    ],
+    "latency_ms": 52.34341695904732
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/connect/1099-nec.md",
+     "https://docs.stripe.com/connect/modify-tax-forms.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/1099-nec.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/connect/1099-nec.md",
+     "https://docs.stripe.com/connect/tax-reporting.md",
+     "https://docs.stripe.com/tax/connect.md",
+     "https://docs.stripe.com/connect/1099-nec.md",
+     "https://docs.stripe.com/connect/get-started-tax-reporting.md"
+    ],
+    "latency_ms": 1201.3365829195827
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 119,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 70,
+    "cost_usd": 5.962e-05,
+    "latency_ms": 1068
+   }
+  },
+  {
+   "id": "q56",
+   "type": "hard",
+   "question": "On my platform the charge is created on my account and part of it is passed on to the seller. How is the fee I keep booked as revenue, and what happens to it when the buyer is refunded?",
+   "queries": [
+    "Connect destination charges application fee",
+    "Connect application fee refunds",
+    "Connect transfer reversal when charge is refunded"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/direct-charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/charges-transfers.md",
+     "https://docs.stripe.com/connect/supported-embedded-components/payment-details.md",
+     "https://docs.stripe.com/connect/charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/connect/charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md"
+    ],
+    "latency_ms": 35.18433298449963
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/connect/charges.md",
+     "https://docs.stripe.com/revenue-recognition/connect/destination-charges.md",
+     "https://docs.stripe.com/connect/charges.md",
+     "https://docs.stripe.com/connect/design-an-integration.md",
+     "https://docs.stripe.com/refunds.md",
+     "https://docs.stripe.com/connect/design-an-integration.md",
+     "https://docs.stripe.com/refunds.md",
+     "https://docs.stripe.com/connect/interactive-platform-guide.md",
+     "https://docs.stripe.com/revenue-recognition/connect/direct-charges.md",
+     "https://docs.stripe.com/connect/charges.md"
+    ],
+    "latency_ms": 1045.4798750197515
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 137,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 48,
+    "cost_usd": 5.042e-05,
+    "latency_ms": 866
+   }
+  },
+  {
+   "id": "q57",
+   "type": "hard",
+   "question": "While a buyer is paying for today's order with the Payment Intents API, I also want to keep their card so I can charge it again later. What do I change on that payment, and what about payment methods that can't be reused?",
+   "queries": [
+    "PaymentIntent setup_future_usage save card for later off-session payments",
+    "PaymentMethod reusable off-session usage supported payment method types"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/payments/advanced/save-during-payment.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/payments/advanced/save-during-payment.md",
+     "https://docs.stripe.com/payments/payment-intents.md",
+     "https://docs.stripe.com/payments/advanced/save-during-payment.md",
+     "https://docs.stripe.com/payments/setup-intents.md",
+     "https://docs.stripe.com/payments/advanced.md",
+     "https://docs.stripe.com/api/payment_intents.md",
+     "https://docs.stripe.com/api/payment_intents.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/api/charges/create.md",
+     "https://docs.stripe.com/invoicing/integration.md"
+    ],
+    "latency_ms": 95.36383405793458
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": false,
+    "reciprocal_rank": 0.16666666666666666,
+    "retrieved_pages": [
+     "https://docs.stripe.com/payments/payment-intents.md",
+     "https://docs.stripe.com/payments/payment-methods.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/api/payment_methods/create.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/js.md",
+     "https://docs.stripe.com/payments/setup-intents.md",
+     "https://docs.stripe.com/payments/advanced/save-during-payment.md"
+    ],
+    "latency_ms": 1061.6170829152688
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 143,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 56,
+    "cost_usd": 5.5020000000000005e-05,
+    "latency_ms": 951
+   }
+  },
+  {
+   "id": "q58",
+   "type": "hard",
+   "question": "From a financial account on my platform I need to pay an outside supplier and also move money to a bank account the same business owns. Are those the same kind of object, and how do I create each?",
+   "queries": [
+    "Treasury financial account outbound payment to external bank account",
+    "Treasury financial account outbound transfer to another financial account",
+    "Connect platform financial account money movement overview"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+    "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-payments.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md"
+    ],
+    "latency_ms": 48.550958978012204
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/out-of/outbound-transfers.md",
+     "https://docs.stripe.com/treasury/connect/legacy/v1.md",
+     "https://docs.stripe.com/treasury/connect/legacy/v1/examples/sample-app.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+     "https://docs.stripe.com/treasury/connect.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md",
+     "https://docs.stripe.com/treasury/connect/how-treasury-for-platforms-works.md",
+     "https://docs.stripe.com/treasury/connect/money-movement/timelines.md",
+     "https://docs.stripe.com/treasury/connect/moving-money/fund-a-financial-account.md"
+    ],
+    "latency_ms": 1011.099667057395
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 133,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 61,
+    "cost_usd": 5.652e-05,
+    "latency_ms": 848
+   }
+  },
+  {
+   "id": "q59",
+   "type": "hard",
+   "question": "A customer signs up on the 17th but I want every subscriber billed on the 1st of the month. How do I set that, and what are they charged for the days before the first full month?",
+   "queries": [
+    "Subscription billing cycle anchor",
+    "Subscription proration behavior when starting mid-cycle",
+    "Stripe Billing trial period end to align billing date"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/billing/subscriptions/billing-cycle.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/get-started/use-cases/saas-subscriptions.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit.md",
+     "https://docs.stripe.com/billing/subscriptions/import-subscriptions-toolkit.md",
+     "https://docs.stripe.com/payments/checkout/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/change-price.md"
+    ],
+    "latency_ms": 44.67666696291417
+   },
+   "after": {
+    "hit_at_1": false,
+    "hit_at_5": true,
+    "reciprocal_rank": 0.5,
+    "retrieved_pages": [
+     "https://docs.stripe.com/api/subscriptions/create.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/get-started/use-cases/saas-subscriptions.md",
+     "https://docs.stripe.com/api/subscriptions/create.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md",
+     "https://docs.stripe.com/billing/subscriptions/billing-cycle.md"
+    ],
+    "latency_ms": 1029.8824160229415
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 132,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 59,
+    "cost_usd": 5.542e-05,
+    "latency_ms": 914
+   }
+  },
+  {
+   "id": "q60",
+   "type": "hard",
+   "question": "On my marketplace the law makes me, not the individual sellers, responsible for collecting sales tax on their sales. Which tax setup is meant for that case and how do I switch it on?",
+   "queries": [
+    "Stripe Tax marketplace facilitator sales tax collection",
+    "Stripe Tax registrations for platforms and marketplaces",
+    "Stripe Tax settings enable automatic tax calculation"
+   ],
+   "expected_urls": [
+    "https://docs.stripe.com/tax/tax-for-marketplaces.md"
+   ],
+   "before": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/zero-tax.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/zero-tax.md",
+     "https://docs.stripe.com/tax/monitoring.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/how-tax-works.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md"
+    ],
+    "latency_ms": 38.144874968566
+   },
+   "after": {
+    "hit_at_1": true,
+    "hit_at_5": true,
+    "reciprocal_rank": 1.0,
+    "retrieved_pages": [
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/invoicing/taxes.md",
+     "https://docs.stripe.com/connect/supported-embedded-components/tax-registrations.md",
+     "https://docs.stripe.com/tax/set-up.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/connect/supported-embedded-components/tax-registrations.md",
+     "https://docs.stripe.com/tax/invoicing.md",
+     "https://docs.stripe.com/tax/tax-for-marketplaces.md",
+     "https://docs.stripe.com/tax/connect.md"
+    ],
+    "latency_ms": 1310.7760000210255
+   },
+   "call": {
+    "node": "rewrite",
+    "model": "claude-haiku-5-5",
+    "input_tokens": 138,
+    "cache_write_tokens": 0,
+    "cache_read_tokens": 1272,
+    "output_tokens": 73,
+    "cost_usd": 6.302e-05,
+    "latency_ms": 1157
+   }
+  }
+ ]
+}
