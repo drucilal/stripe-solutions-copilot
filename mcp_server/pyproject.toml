@@ -3,7 +3,9 @@ name = "policy-gateway"
 version = "0.0.1"
 description = "An MCP server that proxies another MCP server and applies per-action policy"
 requires-python = "==3.12.*"
-dependencies = []
+dependencies = [
+    "pyyaml>=6",
+]
 
 [dependency-groups]
 dev = ["pytest>=8", "ruff>=0.6"]

@@ -1,0 +1,42 @@
+# Policy for Stripe's hosted MCP server, used against a sandbox.
+#
+# Stripe's write tool takes an operation name and a parameters object, so the
+# write rules list the exact operations that are permitted. Anything not listed
+# here is denied, including every tool this file does not mention.
+version: 1
+default: deny
+
+rules:
+  - name: docs-search
+    tool: search_stripe_documentation
+    kind: read
+    action: allow
+
+  - name: api-operation-search
+    tool: stripe_api_search
+    kind: read
+    action: allow
+
+  - name: api-operation-details
+    tool: stripe_api_details
+    kind: read
+    action: allow
+
+  - name: account-info
+    tool: get_stripe_account_info
+    kind: read
+    action: allow
+
+  # The upstream tool only runs GET operations.
+  - name: api-read
+    tool: stripe_api_read
+    kind: read
+    action: allow
+
+  # Operations that create an object and take no path parameter.
+  - name: create-catalog-objects
+    tool: stripe_api_write
+    kind: write
+    action: approve
+    when:
+      stripe_api_operation_id: [PostProducts, PostPrices, PostPaymentLinks]

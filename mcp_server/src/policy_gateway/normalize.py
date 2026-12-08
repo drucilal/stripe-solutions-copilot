@@ -92,6 +92,17 @@ def normalize_request(method: object, path: object) -> NormalizedRequest:
     return NormalizedRequest(normalize_method(method), canonical_path, query)
 
 
+def id_pattern(text: str) -> re.Pattern[str] | None:
+    """Compile "{id}" or "{id:prefix}" into a pattern for one identifier.
+
+    Returns None when the text is not a placeholder.
+    """
+    placeholder = _PLACEHOLDER.fullmatch(text)
+    if placeholder is None:
+        return None
+    return re.compile(re.escape(placeholder.group(1) or "") + _ID.pattern)
+
+
 @dataclass(frozen=True)
 class PathPattern:
     """A path a policy rule applies to, compared one segment at a time.
@@ -115,10 +126,9 @@ class PathPattern:
             raise ValueError(f"path pattern {text!r} has an empty segment or a trailing slash")
         segments: list[str | re.Pattern[str]] = []
         for part in parts if text != "/" else []:
-            placeholder = _PLACEHOLDER.fullmatch(part)
-            if placeholder:
-                prefix = re.escape(placeholder.group(1) or "")
-                segments.append(re.compile(prefix + _ID.pattern))
+            identifier = id_pattern(part)
+            if identifier:
+                segments.append(identifier)
             elif _SEGMENT.fullmatch(part) and part not in (".", ".."):
                 segments.append(part)
             else:
