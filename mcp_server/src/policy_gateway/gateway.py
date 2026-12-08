@@ -1,4 +1,19 @@
-"""The gateway itself: decide, ask, log, forward, check the result."""
+"""The gateway itself: decide, ask, log, forward, check the result.
+
+Idempotency. A client can send a key with a write. The gateway sends at most
+one call upstream per key and remembers how it ended:
+
+- it succeeded or the upstream reported an error: a repeat with the same key
+  and the same arguments gets the stored result back and nothing is sent;
+- the outcome is unknown (the connection broke, or the gateway stopped before
+  recording the result): a repeat is refused, because sending it again could
+  do the write twice. Someone has to look at the upstream system first;
+- the same key arrives with different arguments: refused.
+
+This is the gateway's own bookkeeping. The upstream server never sees the key,
+so it protects against a client that retries through this gateway and against
+nothing else.
+"""
 
 import sys
 import time
@@ -6,10 +21,20 @@ from collections.abc import Callable
 from dataclasses import asdict, replace
 from typing import Any, Protocol
 
+import anyio
 from mcp import Client, types
 
 from policy_gateway.approval import ApprovalRequest, Approver, ask
-from policy_gateway.audit import BLOCKED, FAILED, OK, PENDING, TOOL_ERROR, AuditEntry, AuditSink
+from policy_gateway.audit import (
+    BLOCKED,
+    FAILED,
+    OK,
+    PENDING,
+    REPLAYED,
+    TOOL_ERROR,
+    AuditEntry,
+    AuditSink,
+)
 from policy_gateway.policy import ALLOW, APPROVE, DENY, Decision, Policy
 from policy_gateway.redact import fingerprint, redact, redact_text
 from policy_gateway.scan import Finding, scan
@@ -66,6 +91,7 @@ class Gateway:
         audit: AuditSink,
         *,
         approval_timeout: float = 120.0,
+        require_idempotency_key: bool = True,
         clock: Callable[[], float] = time.perf_counter,
     ) -> None:
         self.upstream = upstream
@@ -73,8 +99,12 @@ class Gateway:
         self.approver = approver
         self.audit = audit
         self.approval_timeout = approval_timeout
+        self.require_idempotency_key = require_idempotency_key
         self._clock = clock
         self._tools: dict[str, types.Tool] | None = None
+        # keyed calls run one at a time, so two calls with the same key cannot both
+        # find "no earlier call" and both go upstream
+        self._keyed = anyio.Lock()
 
     async def _upstream_tools(self, refresh: bool = False) -> dict[str, types.Tool]:
         if self._tools is None or refresh:
@@ -105,14 +135,94 @@ class Gateway:
         return decision
 
     async def call_tool(
-        self, name: str, arguments: dict[str, Any] | None, run_id: str | None = None
+        self,
+        name: str,
+        arguments: dict[str, Any] | None,
+        run_id: str | None = None,
+        idempotency_key: str | None = None,
     ) -> types.CallToolResult:
         arguments = {} if arguments is None else arguments
         decision = await self._decide(name, arguments)
+        # Every call that needs approval is treated as a write here. A key sent
+        # with a plain read is ignored.
+        if decision.action != APPROVE:
+            return await self._run(name, arguments, decision, run_id, None)
+        if idempotency_key is None:
+            if self.require_idempotency_key:
+                decision = replace(decision, action=DENY, reason="a write needs an idempotency key")
+            return await self._run(name, arguments, decision, run_id, None)
+        async with self._keyed:
+            return await self._run(name, arguments, decision, run_id, idempotency_key)
+
+    async def _earlier_call(
+        self, key: str, name: str, arguments: dict[str, Any], entry: AuditEntry
+    ) -> types.CallToolResult | None:
+        """What to answer if this key was already sent upstream, or None if it was not."""
+        try:
+            earlier = await self.audit.find_forwarded(key)
+        except Exception as error:  # noqa: BLE001 - cannot check, so do not send
+            print(f"policy-gateway: audit read failed: {type(error).__name__}", file=sys.stderr)
+            return error_result("The audit log is unavailable, so the call was not forwarded.")
+        if earlier is None:
+            return None
+
+        if (earlier.tool, earlier.arguments_sha256) != (name, entry.arguments_sha256):
+            entry.reason = "idempotency key was already used for a different call"
+            answer = error_result(
+                "This idempotency key was already used for a different call. Nothing was sent."
+            )
+        elif earlier.status in (OK, TOOL_ERROR) and earlier.result is not None:
+            entry.status = REPLAYED
+            entry.reason = "repeat of an earlier call with the same idempotency key"
+            entry.result_summary = "answered from the stored result"
+            answer = types.CallToolResult.model_validate(earlier.result)
+        else:
+            entry.reason = "an earlier call with this idempotency key has an unknown outcome"
+            answer = error_result(
+                "An earlier call with this idempotency key was sent but its outcome was never "
+                "recorded. It was not sent again. Check whether the write happened, then use "
+                "a new key if it has to be repeated."
+            )
+        if entry.status != REPLAYED:
+            entry.status = BLOCKED
+        try:
+            await self.audit.record_decision(entry)
+        except Exception as error:  # noqa: BLE001
+            print(f"policy-gateway: audit write failed: {type(error).__name__}", file=sys.stderr)
+            return error_result("The audit log is unavailable, so the call was not answered.")
+        return answer
+
+    async def _run(
+        self,
+        name: str,
+        arguments: dict[str, Any],
+        decision: Decision,
+        run_id: str | None,
+        idempotency_key: str | None,
+    ) -> types.CallToolResult:
         redacted = redact(arguments)
         request = decision.request
+        entry = AuditEntry(
+            tool=name,
+            decision=decision.action,
+            reason=decision.reason,
+            arguments=redacted,
+            arguments_sha256=fingerprint(arguments),
+            status=BLOCKED,
+            run_id=run_id,
+            kind=decision.kind,
+            rule=decision.rule,
+            method=request.method if request else None,
+            path=request.path if request else None,
+            idempotency_key=idempotency_key,
+        )
 
-        approval = None
+        # A repeat is settled before anyone is asked to approve anything.
+        if idempotency_key is not None:
+            answer = await self._earlier_call(idempotency_key, name, arguments, entry)
+            if answer is not None:
+                return answer
+
         forward = decision.action == ALLOW
         if decision.action == APPROVE:
             outcome = await ask(
@@ -128,23 +238,10 @@ class Gateway:
                 ),
                 self.approval_timeout,
             )
-            approval = outcome.detail
+            entry.approval = outcome.detail
             forward = outcome.approved
+        entry.status = PENDING if forward else BLOCKED
 
-        entry = AuditEntry(
-            tool=name,
-            decision=decision.action,
-            reason=decision.reason,
-            arguments=redacted,
-            arguments_sha256=fingerprint(arguments),
-            status=PENDING if forward else BLOCKED,
-            run_id=run_id,
-            kind=decision.kind,
-            rule=decision.rule,
-            approval=approval,
-            method=request.method if request else None,
-            path=request.path if request else None,
-        )
         # The row goes in before the call goes out. If the log cannot be
         # written, nothing is forwarded: an action nobody can account for later
         # is worse than a failed call.
@@ -156,7 +253,7 @@ class Gateway:
 
         if not forward:
             if decision.action == APPROVE:
-                return error_result(f"Not approved ({approval}). The call was not made.")
+                return error_result(f"Not approved ({entry.approval}). The call was not made.")
             return error_result(f"Denied by policy: {decision.reason}. The call was not made.")
 
         started = self._clock()
@@ -171,13 +268,25 @@ class Gateway:
             )
 
         findings = scan(result_text(result))
+        answer = mark_untrusted(result, findings) if findings else result
         summary = redact_text("\n".join(str(part) for part in result_text(result)))
+        stored = None
+        if idempotency_key is not None:
+            stored = redact(answer.model_dump(mode="json", by_alias=True, exclude_none=True))
         status = TOOL_ERROR if result.is_error else OK
-        await self._finish(entry_id, status, summary[:RESULT_SUMMARY_LIMIT], findings, started)
-        return mark_untrusted(result, findings) if findings else result
+        await self._finish(
+            entry_id, status, summary[:RESULT_SUMMARY_LIMIT], findings, started, stored
+        )
+        return answer
 
     async def _finish(
-        self, entry_id: int, status: str, summary: str, findings: list[Finding], started: float
+        self,
+        entry_id: int,
+        status: str,
+        summary: str,
+        findings: list[Finding],
+        started: float,
+        result: Any = None,
     ) -> None:
         try:
             await self.audit.record_result(
@@ -186,6 +295,7 @@ class Gateway:
                 result_summary=summary,
                 injection_flags=[asdict(finding) for finding in findings],
                 latency_ms=round((self._clock() - started) * 1000),
+                result=result,
             )
         except Exception as error:  # noqa: BLE001
             # The call has already happened. The row stays "pending", which is

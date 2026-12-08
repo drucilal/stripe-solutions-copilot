@@ -1,3 +1,4 @@
+import anyio
 import pytest
 from mcp import Client
 
@@ -13,7 +14,7 @@ from fakes import (
 from policy_gateway.audit import InMemoryAuditSink
 from policy_gateway.gateway import ClientUpstream, Gateway
 from policy_gateway.policy import load_policy
-from policy_gateway.server import RUN_ID_META, build_server
+from policy_gateway.server import IDEMPOTENCY_KEY_META, RUN_ID_META, build_server
 
 pytestmark = pytest.mark.anyio
 
@@ -23,11 +24,14 @@ SECRET = "sk_" + "test_" + "51AbcDEFghiJKL012345"
 class Rig:
     """A gateway wired to a fake upstream over a real in-memory MCP connection."""
 
-    def __init__(self, approver=None, audit=None, timeout: float = 5.0) -> None:
+    def __init__(
+        self, approver=None, audit=None, timeout: float = 5.0, require_key: bool = False
+    ) -> None:
         self.fake = FakeUpstream()
         self.approver = approver or ScriptedApprover()
         self.audit = audit or InMemoryAuditSink()
         self.timeout = timeout
+        self.require_key = require_key
 
     async def __aenter__(self):
         self._client = Client(self.fake.server)
@@ -38,6 +42,7 @@ class Rig:
             self.approver,
             self.audit,
             approval_timeout=self.timeout,
+            require_idempotency_key=self.require_key,
         )
         return self
 
@@ -64,6 +69,8 @@ async def test_only_tools_a_rule_could_let_through_are_listed():
         "failing",
         "api_write",
         "api",
+        "flaky_write",
+        "rejected_write",
     }
 
 
@@ -302,24 +309,160 @@ async def test_every_forwarded_write_in_a_mixed_session_was_approved():
             assert row.kind == "read" or row.approval == "approved"
 
 
+PRODUCT = {"operation": "PostProducts", "parameters": {"name": "Tea club"}}
+
+
+async def test_a_write_without_an_idempotency_key_is_denied_when_keys_are_required():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        result = await rig.gateway.call_tool("api_write", PRODUCT)
+        assert result.is_error
+        assert "needs an idempotency key" in text_of(result)
+        assert rig.fake.calls == []
+        assert rig.approver.requests == []
+        assert (rig.rows[0].decision, rig.rows[0].status) == ("deny", "blocked")
+
+
+async def test_reads_do_not_need_a_key_and_a_key_on_a_read_is_ignored():
+    async with Rig(require_key=True) as rig:
+        for _ in range(2):
+            result = await rig.gateway.call_tool("search_docs", {}, None, "key-1")
+            assert not result.is_error
+        assert len(rig.fake.calls) == 2
+        assert [row.idempotency_key for row in rig.rows] == [None, None]
+
+
+async def test_a_repeat_with_the_same_key_gets_the_stored_result_and_is_not_sent_again():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        first = await rig.gateway.call_tool("api_write", PRODUCT, "run-1", "key-1")
+        second = await rig.gateway.call_tool("api_write", PRODUCT, "run-1", "key-1")
+        assert not first.is_error
+        assert not second.is_error
+        assert second.structured_content == first.structured_content
+        assert text_of(second) == text_of(first)
+        assert rig.fake.calls == [("api_write", PRODUCT)]
+        assert len(rig.approver.requests) == 1
+        assert [row.status for row in rig.rows] == ["ok", "replayed"]
+        assert rig.rows[1].idempotency_key == "key-1"
+        assert "repeat of an earlier call" in rig.rows[1].reason
+
+
+async def test_a_key_reused_for_a_different_call_is_refused():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        other = {"operation": "PostProducts", "parameters": {"name": "Coffee club"}}
+        result = await rig.gateway.call_tool("api_write", other, None, "key-1")
+        assert result.is_error
+        assert "already used for a different call" in text_of(result)
+        assert len(rig.fake.calls) == 1
+        assert len(rig.approver.requests) == 1
+        assert rig.rows[1].status == "blocked"
+
+
+async def test_a_repeat_after_a_broken_connection_is_refused_because_the_outcome_is_unknown():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        first = await rig.gateway.call_tool("flaky_write", {"name": "Tea"}, None, "key-1")
+        assert first.is_error
+        assert rig.rows[0].status == "failed"
+        again = await rig.gateway.call_tool("flaky_write", {"name": "Tea"}, None, "key-1")
+        assert again.is_error
+        assert "outcome was never recorded" in text_of(again)
+        assert len(rig.fake.calls) == 1
+        assert len(rig.approver.requests) == 1
+        assert (rig.rows[1].status, rig.rows[1].approval) == ("blocked", None)
+
+
+async def test_a_repeat_is_refused_when_the_first_result_was_never_recorded():
+    audit = BrokenAuditSink(fail_update=True)
+    async with Rig(ScriptedApprover(True), audit, require_key=True) as rig:
+        first = await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        assert not first.is_error
+        assert rig.rows[0].status == "pending"
+        again = await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        assert again.is_error
+        assert "outcome was never recorded" in text_of(again)
+        assert len(rig.fake.calls) == 1
+
+
+async def test_an_upstream_error_is_replayed_too():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        first = await rig.gateway.call_tool("rejected_write", {}, None, "key-1")
+        again = await rig.gateway.call_tool("rejected_write", {}, None, "key-1")
+        assert first.is_error
+        assert again.is_error
+        assert text_of(again) == "Missing required param: name"
+        assert len(rig.fake.calls) == 1
+        assert [row.status for row in rig.rows] == ["tool_error", "replayed"]
+
+
+async def test_a_call_that_was_not_approved_can_be_tried_again_with_the_same_key():
+    async with Rig(ScriptedApprover(False, True), require_key=True) as rig:
+        refused = await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        assert refused.is_error
+        accepted = await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        assert not accepted.is_error
+        assert len(rig.fake.calls) == 1
+        assert len(rig.approver.requests) == 2
+        assert [row.status for row in rig.rows] == ["blocked", "ok"]
+
+
+async def test_two_calls_with_the_same_key_at_the_same_time_send_one():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        results = []
+
+        async def call():
+            results.append(await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1"))
+
+        async with anyio.create_task_group() as group:
+            group.start_soon(call)
+            group.start_soon(call)
+        assert len(rig.fake.calls) == 1
+        assert [result.is_error for result in results] == [False, False]
+        assert sorted(row.status for row in rig.rows) == ["ok", "replayed"]
+
+
+async def test_a_stored_result_has_secrets_removed():
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
+        arguments = {"operation": "PostPrices", "parameters": {"api_key": SECRET}}
+        await rig.gateway.call_tool("api_write", arguments, None, "key-1")
+        assert SECRET not in str(rig.rows[0].arguments)
+        assert rig.rows[0].result["structuredContent"] == {"id": "prod_1", "object": "product"}
+
+
+async def test_an_audit_log_that_cannot_be_read_blocks_a_keyed_write():
+    class Unreadable(BrokenAuditSink):
+        async def find_forwarded(self, key):
+            raise ConnectionError("database is down")
+
+    async with Rig(ScriptedApprover(True), Unreadable(), require_key=True) as rig:
+        result = await rig.gateway.call_tool("api_write", PRODUCT, None, "key-1")
+        assert result.is_error
+        assert rig.fake.calls == []
+        assert rig.approver.requests == []
+
+
 async def test_through_the_mcp_server_end_to_end():
-    async with Rig(ScriptedApprover(True)) as rig:
+    async with Rig(ScriptedApprover(True), require_key=True) as rig:
         async with Client(build_server(rig.gateway)) as client:
             listed = {tool.name for tool in (await client.list_tools()).tools}
             assert "api_write" in listed
             assert "send_money" not in listed
             assert "no_rule_tool" not in listed
 
-            created = await client.call_tool(
-                "api_write", {"operation": "PostProducts"}, meta={RUN_ID_META: "run-9"}
-            )
+            labels = {RUN_ID_META: "run-9", IDEMPOTENCY_KEY_META: "run-9:step_1"}
+            created = await client.call_tool("api_write", PRODUCT, meta=labels)
             assert not created.is_error
             assert created.structured_content == {"id": "prod_1", "object": "product"}
+            repeated = await client.call_tool("api_write", PRODUCT, meta=labels)
+            assert repeated.structured_content == created.structured_content
+
+            unkeyed = await client.call_tool("api_write", PRODUCT, meta={RUN_ID_META: "run-9"})
+            assert unkeyed.is_error
 
             denied = await client.call_tool("send_money", {"amount": 100})
             assert denied.is_error
 
             unlabelled = await client.call_tool("search_docs", {}, meta={RUN_ID_META: 12345})
             assert not unlabelled.is_error
-        assert [row.run_id for row in rig.rows] == ["run-9", None, None]
+        assert [row.run_id for row in rig.rows] == ["run-9", "run-9", "run-9", None, None]
+        assert rig.rows[0].idempotency_key == "run-9:step_1"
         assert [name for name, _ in rig.fake.calls] == ["api_write", "search_docs"]

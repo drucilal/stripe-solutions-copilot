@@ -107,3 +107,36 @@ async def test_connecting_twice_does_not_fail_on_the_existing_table(test_db_url)
     for _ in range(2):
         sink = await PostgresAuditSink.connect(test_db_url)
         await sink.close()
+
+
+async def test_find_forwarded_returns_the_call_that_was_sent_and_its_result(sink):
+    assert await sink.find_forwarded("key-1") is None
+    await sink.record_decision(entry(idempotency_key="key-1", status=BLOCKED, approval="denied"))
+    assert await sink.find_forwarded("key-1") is None
+
+    entry_id = await sink.record_decision(entry(idempotency_key="key-1"))
+    found = await sink.find_forwarded("key-1")
+    assert (found.status, found.tool, found.arguments_sha256, found.result) == (
+        PENDING,
+        "api_write",
+        "a" * 64,
+        None,
+    )
+    stored = {"content": [{"type": "text", "text": "done"}], "isError": False}
+    await sink.record_result(
+        entry_id, status=OK, result_summary="done", injection_flags=[], latency_ms=5, result=stored
+    )
+    found = await sink.find_forwarded("key-1")
+    assert (found.status, found.result) == (OK, stored)
+    assert await sink.find_forwarded("another-key") is None
+
+
+async def test_the_database_refuses_a_second_forwarded_call_with_the_same_key(sink):
+    await sink.record_decision(entry(idempotency_key="key-1"))
+    with pytest.raises(psycopg.errors.UniqueViolation):
+        await sink.record_decision(entry(idempotency_key="key-1"))
+    # rows that never went upstream do not count
+    await sink.record_decision(entry(idempotency_key="key-1", status=BLOCKED))
+    await sink.record_decision(entry(idempotency_key="key-1", status="replayed"))
+    await sink.record_decision(entry())
+    await sink.record_decision(entry())

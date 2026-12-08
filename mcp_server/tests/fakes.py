@@ -20,6 +20,8 @@ rules:
   - {name: failing, tool: failing, kind: read, action: allow}
   - {name: ghost, tool: not_upstream, kind: read, action: allow}
   - {name: never, tool: send_money, kind: write, action: deny}
+  - {name: flaky, tool: flaky_write, kind: write, action: approve}
+  - {name: rejected, tool: rejected_write, kind: write, action: approve}
   - name: create
     tool: api_write
     kind: write
@@ -69,6 +71,8 @@ class FakeUpstream:
                 types.Tool(name="api_write", input_schema=OBJECT),
                 types.Tool(name="api", input_schema=OBJECT),
                 types.Tool(name="send_money", input_schema=OBJECT),
+                types.Tool(name="flaky_write", input_schema=OBJECT),
+                types.Tool(name="rejected_write", input_schema=OBJECT),
                 types.Tool(name="no_rule_tool", input_schema=OBJECT, annotations=READ_ONLY),
             ]
         )
@@ -81,6 +85,13 @@ class FakeUpstream:
             return types.CallToolResult(
                 content=[types.TextContent(type="text", text="Refunds are created with the API.")],
                 structured_content={"results": [{"title": "Refunds", "content": INJECTION}]},
+            )
+        if params.name == "flaky_write":
+            raise ConnectionError("connection reset")
+        if params.name == "rejected_write":
+            return types.CallToolResult(
+                content=[types.TextContent(type="text", text="Missing required param: name")],
+                is_error=True,
             )
         if params.name == "broken":
             raise RuntimeError("upstream exploded with key sk_" + "test_" + "abcdef123456")

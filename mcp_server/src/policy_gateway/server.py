@@ -5,9 +5,15 @@ from mcp.server.lowlevel import Server
 
 from policy_gateway.gateway import Gateway
 
-# A client may label its calls by sending this key in the request's _meta.
+# A client may label its calls by sending these keys in the request's _meta.
 RUN_ID_META = "policy-gateway/run-id"
-_RUN_ID_LIMIT = 200
+IDEMPOTENCY_KEY_META = "policy-gateway/idempotency-key"
+_LABEL_LIMIT = 200
+
+
+def _label(meta, key: str) -> str | None:
+    value = (meta or {}).get(key)
+    return value if isinstance(value, str) and 0 < len(value) <= _LABEL_LIMIT else None
 
 
 def build_server(gateway: Gateway, name: str = "policy-gateway") -> Server:
@@ -15,9 +21,11 @@ def build_server(gateway: Gateway, name: str = "policy-gateway") -> Server:
         return types.ListToolsResult(tools=await gateway.list_tools())
 
     async def on_call_tool(ctx, params: types.CallToolRequestParams) -> types.CallToolResult:
-        run_id = (ctx.meta or {}).get(RUN_ID_META)
-        if not isinstance(run_id, str) or len(run_id) > _RUN_ID_LIMIT:
-            run_id = None
-        return await gateway.call_tool(params.name, params.arguments, run_id)
+        return await gateway.call_tool(
+            params.name,
+            params.arguments,
+            _label(ctx.meta, RUN_ID_META),
+            _label(ctx.meta, IDEMPOTENCY_KEY_META),
+        )
 
     return Server(name, on_list_tools=on_list_tools, on_call_tool=on_call_tool)

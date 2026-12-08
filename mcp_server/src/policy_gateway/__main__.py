@@ -38,6 +38,11 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
     parser.add_argument("--port", type=int, default=8765)
     parser.add_argument("--approval-timeout", type=float, default=120.0, help="seconds")
     parser.add_argument(
+        "--allow-writes-without-key",
+        action="store_true",
+        help="do not require an idempotency key on writes",
+    )
+    parser.add_argument(
         "--no-database",
         action="store_true",
         help="keep the audit log in memory instead of Postgres (for trying things out)",
@@ -72,6 +77,7 @@ async def serve(args: argparse.Namespace) -> None:
             TerminalApprover(args.approval_timeout),
             audit,
             approval_timeout=args.approval_timeout + 5,
+            require_idempotency_key=not args.allow_writes_without_key,
         )
         visible = [tool.name for tool in await gateway.list_tools()]
         print(f"policy-gateway: {len(policy.rules)} rules, exposing {visible}", file=sys.stderr)

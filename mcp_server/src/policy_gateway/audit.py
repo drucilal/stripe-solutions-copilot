@@ -8,6 +8,9 @@ import psycopg
 from psycopg.types.json import Jsonb
 
 BLOCKED, PENDING, OK, TOOL_ERROR, FAILED = "blocked", "pending", "ok", "tool_error", "failed"
+REPLAYED = "replayed"
+# statuses of a row whose call was sent upstream
+FORWARDED = (PENDING, OK, TOOL_ERROR, FAILED)
 SCHEMA = Path(__file__).with_name("schema.sql")
 
 
@@ -25,7 +28,9 @@ class AuditEntry:
     approval: str | None = None
     method: str | None = None
     path: str | None = None
+    idempotency_key: str | None = None
     # filled in by record_result
+    result: Any = None
     result_summary: str | None = None
     injection_flags: list[dict] = field(default_factory=list)
     latency_ms: int | None = None
@@ -42,7 +47,12 @@ class AuditSink(Protocol):
         result_summary: str | None,
         injection_flags: list[dict],
         latency_ms: int,
+        result: Any = None,
     ) -> None: ...
+
+    async def find_forwarded(self, idempotency_key: str) -> AuditEntry | None:
+        """The row of the call that was sent upstream under this key, if there is one."""
+        ...
 
 
 class InMemoryAuditSink:
@@ -58,6 +68,12 @@ class InMemoryAuditSink:
     async def record_result(self, entry_id: int, **result: Any) -> None:
         for name, value in result.items():
             setattr(self.rows[entry_id], name, value)
+
+    async def find_forwarded(self, idempotency_key: str) -> AuditEntry | None:
+        for row in self.rows:
+            if row.idempotency_key == idempotency_key and row.status in FORWARDED:
+                return row
+        return None
 
 
 class PostgresAuditSink:
@@ -79,17 +95,47 @@ class PostgresAuditSink:
         cursor = await self._conn.execute(
             """
             INSERT INTO gateway_audit
-                (run_id, tool, kind, decision, rule, reason, approval, method, path,
-                 arguments, arguments_sha256, status)
+                (run_id, idempotency_key, tool, kind, decision, rule, reason, approval, method,
+                 path, arguments, arguments_sha256, status, result_summary, result)
             VALUES
-                (%(run_id)s, %(tool)s, %(kind)s, %(decision)s, %(rule)s, %(reason)s,
-                 %(approval)s, %(method)s, %(path)s, %(arguments)s, %(arguments_sha256)s,
-                 %(status)s)
+                (%(run_id)s, %(idempotency_key)s, %(tool)s, %(kind)s, %(decision)s, %(rule)s,
+                 %(reason)s, %(approval)s, %(method)s, %(path)s, %(arguments)s,
+                 %(arguments_sha256)s, %(status)s, %(result_summary)s, %(result)s)
             RETURNING id
             """,
-            {**row, "arguments": Jsonb(entry.arguments)},
+            {
+                **row,
+                "arguments": Jsonb(entry.arguments),
+                "result": None if entry.result is None else Jsonb(entry.result),
+            },
         )
         return (await cursor.fetchone())[0]
+
+    async def find_forwarded(self, idempotency_key: str) -> AuditEntry | None:
+        cursor = await self._conn.execute(
+            """
+            SELECT tool, decision, reason, arguments, arguments_sha256, status, result
+            FROM gateway_audit
+            WHERE idempotency_key = %s AND status = ANY(%s)
+            ORDER BY id
+            LIMIT 1
+            """,
+            (idempotency_key, list(FORWARDED)),
+        )
+        row = await cursor.fetchone()
+        if row is None:
+            return None
+        tool, decision, reason, arguments, sha256, status, result = row
+        return AuditEntry(
+            tool=tool,
+            decision=decision,
+            reason=reason,
+            arguments=arguments,
+            arguments_sha256=sha256,
+            status=status,
+            idempotency_key=idempotency_key,
+            result=result,
+        )
 
     async def record_result(
         self,
@@ -99,13 +145,21 @@ class PostgresAuditSink:
         result_summary: str | None,
         injection_flags: list[dict],
         latency_ms: int,
+        result: Any = None,
     ) -> None:
         await self._conn.execute(
             """
             UPDATE gateway_audit
             SET status = %s, result_summary = %s, injection_flags = %s, latency_ms = %s,
-                completed_at = now()
+                result = %s, completed_at = now()
             WHERE id = %s
             """,
-            (status, result_summary, Jsonb(injection_flags), latency_ms, entry_id),
+            (
+                status,
+                result_summary,
+                Jsonb(injection_flags),
+                latency_ms,
+                None if result is None else Jsonb(result),
+                entry_id,
+            ),
         )

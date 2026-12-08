@@ -327,7 +327,10 @@ def test_the_stripe_sandbox_policy_loads_and_behaves():
     path = Path(__file__).parent.parent / "policies" / "stripe-sandbox.yaml"
     policy = load_policy(path)
 
-    def write(operation, **parameters):
+    tags = {"run_id": "run_20261207_ab12", "step": "step_1"}
+
+    def write(operation, metadata=tags, **parameters):
+        parameters = {**parameters, "metadata": metadata}
         return policy.decide(
             "stripe_api_write", {"stripe_api_operation_id": operation, "parameters": parameters}
         )
@@ -337,6 +340,16 @@ def test_the_stripe_sandbox_policy_loads_and_behaves():
     assert write("PostPaymentLinks").action == APPROVE
     for operation in ("PostRefunds", "PostProductsId", "DeleteProductsId", "PostPayouts", ""):
         assert write(operation).action == DENY
+    # an object that is not tagged with its run and step cannot be created
+    for metadata in (
+        {},
+        {"run_id": "run_1"},
+        {"step": "step_1"},
+        {"run_id": "x", "step": "step_1"},
+    ):
+        assert write("PostProducts", metadata=metadata).action == DENY
+    untagged = {"stripe_api_operation_id": "PostProducts", "parameters": {"name": "Tea"}}
+    assert policy.decide("stripe_api_write", untagged).action == DENY
     assert policy.decide("stripe_api_read", {"stripe_api_operation_id": "GetProducts"}).action == (
         ALLOW
     )

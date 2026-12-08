@@ -33,10 +33,14 @@ rules:
     kind: read
     action: allow
 
-  # Operations that create an object and take no path parameter.
+  # Operations that create an object and take no path parameter. The object
+  # must be tagged with the run and step that created it, so that a write with
+  # an unknown outcome can be looked up afterwards.
   - name: create-catalog-objects
     tool: stripe_api_write
     kind: write
     action: approve
     when:
       stripe_api_operation_id: [PostProducts, PostPrices, PostPaymentLinks]
+      parameters.metadata.run_id: "{id:run_}"
+      parameters.metadata.step: "{id:step_}"
