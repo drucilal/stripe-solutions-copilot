@@ -33,6 +33,18 @@ jobs:
       - run: uv run --no-sync ruff check .
       - run: uv run --no-sync pytest
 
+  gateway:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mcp_server
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - run: uv sync
+      - run: uv run --no-sync ruff check .
+      - run: uv run --no-sync pytest
+
   secrets:
     runs-on: ubuntu-latest
     steps:
