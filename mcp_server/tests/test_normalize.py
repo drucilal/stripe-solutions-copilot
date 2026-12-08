@@ -24,7 +24,7 @@ def test_method_case_is_normalized(raw):
         " GET",
         "GET\n",
         "GET POST",
-        "poſt",  # long s: upper-cases to "POST" but is not what upstream receives
+        "po\u017ft",  # long s: upper-cases to "POST" but is not what upstream receives
         None,
         7,
         ["GET"],
@@ -106,7 +106,7 @@ def test_disguised_paths_resolve_to_what_they_reach(raw, expected):
         "/v1/products%20",
         "/v1/products%zz",  # malformed escape
         "/v1/products%",
-        "/v1/ｒefunds",  # full-width letter
+        "/v1/\uff52efunds",  # full-width letter
         "/v1/refunds%c0%af",  # overlong encoding of a slash
         "/v1/products#/v1/refunds",
         "/v1/products?x=1#frag",
