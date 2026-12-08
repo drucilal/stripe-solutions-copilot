@@ -30,7 +30,7 @@ from copilot.agent.retrievers import DocsRetriever, search_all
 from copilot.agent.schemas import Design, Plan, PlanOutline, Rewrite, StepParameters
 from copilot.agent.tools import ToolClient
 from copilot.agent.verify import StripeReader, verify_object
-from copilot.llm import ModelClient, ModelError, as_dict, totals
+from copilot.llm import ModelCall, ModelClient, ModelError, as_dict, totals
 
 MAX_SCENARIO_CHARS = 2000
 MAX_QUERIES = 3
@@ -175,6 +175,16 @@ def validate_plan(plan: Plan, allowed: dict[str, dict], required: dict[str, set[
     return steps
 
 
+async def rewrite_question(model: ModelClient, text: str) -> tuple[list[str], ModelCall]:
+    """Search queries in Stripe's terms for a question or scenario."""
+    parsed, call = await model.parse(
+        node="rewrite", instructions=REWRITE_INSTRUCTIONS, content=text, schema=Rewrite
+    )
+    queries = [q.strip() for q in parsed.queries if q.strip()][:MAX_QUERIES]
+    # an empty rewrite falls back to the original text rather than searching for nothing
+    return queries or [text], call
+
+
 def build_graph(deps: Deps):
     async def intake(state: State) -> dict:
         scenario = (state.get("scenario") or "").strip()
@@ -189,17 +199,10 @@ def build_graph(deps: Deps):
         if not deps.use_rewrite:
             return {"queries": [state["scenario"]]}
         try:
-            parsed, call = await deps.model.parse(
-                node="rewrite",
-                instructions=REWRITE_INSTRUCTIONS,
-                content=state["scenario"],
-                schema=Rewrite,
-            )
+            queries, call = await rewrite_question(deps.model, state["scenario"])
         except ModelError as error:
             return {"errors": [str(error)]}
-        queries = [q.strip() for q in parsed.queries if q.strip()][:MAX_QUERIES]
-        # an empty rewrite falls back to the original text rather than searching for nothing
-        return {"queries": queries or [state["scenario"]], "calls": [as_dict(call)]}
+        return {"queries": queries, "calls": [as_dict(call)]}
 
     async def retrieve(state: State) -> dict:
         results = await search_all(deps.retriever, state["queries"], deps.top_k)

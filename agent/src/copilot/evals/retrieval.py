@@ -2,7 +2,7 @@
 
 Run from agent/ with the database loaded:
 
-    uv run python -m copilot.evals.retrieval --method vector|hybrid|rerank --split dev|heldout|all
+    uv run python -m copilot.evals.retrieval --method vector|hybrid|rerank --split dev|heldout|heldout2|all
     uv run python -m copilot.evals.retrieval --summary
 """
 
@@ -248,7 +248,7 @@ def summary_markdown(runs: dict[tuple[str, str], dict]) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser(description="Score a retrieval method on the question set.")
     parser.add_argument("--method", choices=METHODS)
-    parser.add_argument("--split", choices=("dev", "heldout", "all"), default="dev")
+    parser.add_argument("--split", choices=("dev", "heldout", "heldout2", "all"), default="dev")
     parser.add_argument("--summary", action="store_true", help="write summary.md from saved runs")
     parser.add_argument("--repeats", type=int, default=3, help="timed runs per question")
     parser.add_argument("--candidates", type=int, default=CANDIDATES)
