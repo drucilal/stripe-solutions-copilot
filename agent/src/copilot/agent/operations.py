@@ -75,6 +75,39 @@ def required_names(details: dict) -> set[str]:
     return {name for name, spec in body_parameters(details).items() if spec.get("required")}
 
 
+def _unknown(value: Any, spec: Any, where: str) -> list[str]:
+    if not isinstance(spec, dict):
+        return []
+    if isinstance(value, list):
+        found: list[str] = []
+        for item in value:
+            found += _unknown(item, spec.get("items"), f"{where}[]")
+        return found
+    properties = spec.get("properties")
+    # an object with no listed properties, such as metadata, takes any keys
+    if not isinstance(value, dict) or not isinstance(properties, dict) or not properties:
+        return []
+    found = []
+    for name, item in value.items():
+        if name not in properties:
+            found.append(f"{where}.{name}")
+        else:
+            found += _unknown(item, properties[name], f"{where}.{name}")
+    return found
+
+
+def unknown_parameters(details: dict, parameters: dict) -> list[str]:
+    """Parameters the operation does not accept, as dotted names, at any depth."""
+    accepted = body_parameters(details)
+    found = []
+    for name, value in parameters.items():
+        if name not in accepted:
+            found.append(name)
+        else:
+            found += _unknown(value, accepted[name], name)
+    return sorted(set(found))
+
+
 def _trim(spec: Any, depth: int) -> Any:
     if not isinstance(spec, dict):
         return spec

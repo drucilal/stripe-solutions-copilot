@@ -25,6 +25,7 @@ from copilot.agent.operations import (
     parameter_names,
     required_names,
     trim_details,
+    unknown_parameters,
 )
 from copilot.agent.retrievers import DocsRetriever, search_all
 from copilot.agent.schemas import Design, Plan, PlanOutline, Rewrite, StepParameters
@@ -155,7 +156,12 @@ def resolve(value: Any, ids: dict[str, str]) -> Any:
     return value
 
 
-def validate_plan(plan: Plan, allowed: dict[str, dict], required: dict[str, set[str]]) -> list:
+def validate_plan(
+    plan: Plan,
+    allowed: dict[str, dict],
+    required: dict[str, set[str]],
+    details: dict[str, dict],
+) -> list:
     """Check a plan against what was offered. Returns the steps with parsed parameters."""
     if not plan.steps:
         raise ValueError("the plan has no steps")
@@ -171,6 +177,11 @@ def validate_plan(plan: Plan, allowed: dict[str, dict], required: dict[str, set[
         parameters = parse_parameters(step.parameters_json)
         if has_null(parameters):
             raise ValueError(f"{step.id} has a null parameter value")
+        # a parameter the operation does not accept is caught here, before anyone
+        # is asked to approve a call that Stripe would reject
+        unknown = unknown_parameters(details[step.operation_id], parameters)
+        if unknown:
+            raise ValueError(f"{step.id} sets parameters the operation does not accept: {unknown}")
         missing = sorted(required[step.operation_id] - set(parameters))
         if missing:
             raise ValueError(f"{step.id} is missing required parameters: {missing}")
@@ -311,7 +322,9 @@ def build_graph(deps: Deps):
             )
             calls.append(as_dict(call))
             required = {name: required_names(details[name]) for name in specs}
-            steps = validate_plan(written, {name: offered[name] for name in specs}, required)
+            steps = validate_plan(
+                written, {name: offered[name] for name in specs}, required, details
+            )
         except (ModelError, OperationError, ValueError) as error:
             return {"errors": [f"planning failed: {error}"], "calls": calls}
         return {
@@ -364,7 +377,11 @@ def build_graph(deps: Deps):
                         schema=StepParameters,
                     )
                     calls.append(as_dict(call))
-                    parameters = resolve(parse_parameters(fixed.parameters_json), ids)
+                    corrected = parse_parameters(fixed.parameters_json)
+                    full = await deps.operations.details(step["operation_id"])
+                    if has_null(corrected) or unknown_parameters(full, corrected):
+                        break  # the correction is not sendable either
+                    parameters = resolve(corrected, ids)
                 except (ModelError, OperationError, ValueError, KeyError):
                     break
             record = {
