@@ -1,0 +1,62 @@
+id: H4
+split: dev
+difficulty: hard
+request: >-
+  I run two monthly plans: Basic at $10 a month and Plus at $25 a month. I also
+  want a coupon that takes 50% off for the first 2 months, valid for Plus only,
+  which customers redeem by typing the code PLUS50.
+operations:
+  PostProducts:
+    max_calls: 2
+  PostPrices:
+    max_calls: 2
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostCoupons:
+    max_calls: 1
+    bounds:
+      percent_off: {min: 1, max: 100}
+  PostPromotionCodes:
+    max_calls: 1
+objects:
+  - key: basic
+    type: product
+    expect:
+      name: {$includes: basic}
+      active: true
+  - key: plus
+    type: product
+    expect:
+      name: {$includes: plus}
+      active: true
+  - key: basic_price
+    type: price
+    expect:
+      product: {$ref: basic}
+      unit_amount: 1000
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+  - key: plus_price
+    type: price
+    expect:
+      product: {$ref: plus}
+      unit_amount: 2500
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+  - key: coupon
+    type: coupon
+    expect:
+      percent_off: 50
+      duration: repeating
+      duration_in_months: 2
+      applies_to:
+        products: [{$ref: plus}]
+  - key: code
+    type: promotion_code
+    expect:
+      code: PLUS50
+      active: true
+      coupon: {$ref: coupon}
