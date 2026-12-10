@@ -73,6 +73,8 @@ def stripe_with_everything() -> FakeStripe:
                                    "metadata": tags},
             "/v1/payment_links/plink_1": {"id": "plink_1", "url": "https://buy.test/x",
                                           "metadata": tags},
+            "/v1/payment_links/plink_1/line_items": {"object": "list", "data": [
+                {"id": "li_1", "price": {"id": "price_1", "unit_amount": 1500}, "quantity": 1}]},
         }
     )  # fmt: skip
 
@@ -107,6 +109,7 @@ async def test_full_run_creates_tagged_objects_in_order_and_verifies_them(tmp_pa
         "/v1/products/prod_1",
         "/v1/prices/price_1",
         "/v1/payment_links/plink_1",
+        "/v1/payment_links/plink_1/line_items",
     ]
 
 
@@ -195,6 +198,15 @@ BAD_PLANS = [
     (plan(("PostProducts", '["name"]')), "must be a JSON object"),
     (plan(("PostPrices", '{"currency": "usd", "product": "$step_2.id"}')), "do not come before"),
     (plan(), "no steps"),
+    (plan(("PostProducts", '{"name": "x", "active": true}')), "does not accept: ['active']"),
+    (
+        plan(("PostPrices", '{"currency": "usd", "recurring": {"interval": "month", "x": 1}}')),
+        "does not accept: ['recurring.x']",
+    ),
+    (
+        plan(("PostPaymentLinks", '{"line_items": [{"price": "p", "quantity": 1, "sku": "s"}]}')),
+        "does not accept: ['line_items[].sku']",
+    ),
     (plan(("PostProducts", '{"name": "x", "description": null}')), "null parameter"),
     (plan(("PostProducts", '{"name": "x", "tags": [{"a": null}]}')), "null parameter"),
     (plan(*[("PostProducts", '{"name": "x"}')] * 9), "more than 8 steps"),
@@ -394,3 +406,71 @@ def test_verify_checks_the_run_tag():
 async def test_values_the_planner_chose_itself_are_reported_as_assumptions(tmp_path):
     report = await Rig(tmp_path).run(execute=False)
     assert report["assumptions"] == ["The price is 15.00 USD; the scenario gave none."]
+
+
+async def test_an_unknown_parameter_in_a_repair_is_not_sent(tmp_path):
+    tools = FakeTools([ToolResult(True, "Invalid parameter: description is too long")])
+    rig = Rig(tmp_path, tools=tools,
+              repair=[StepParameters(parameters_json='{"name": "Tea club", "active": true}')])  # fmt: skip
+    report = await rig.run()
+    assert len(rig.writes) == 1
+    assert "step_1 failed" in report["errors"][0]
+
+
+def test_unknown_parameters_are_found_at_any_depth_and_free_form_objects_are_left_alone():
+    from copilot.agent.operations import unknown_parameters
+
+    assert (
+        unknown_parameters(DETAILS["PostProducts"], {"name": "x", "metadata": {"any": "k"}}) == []
+    )
+    assert unknown_parameters(
+        DETAILS["PostPrices"], {"currency": "usd", "bogus": 1, "recurring": {"deep": {"zz": 1}}}
+    ) == ["bogus", "recurring.deep.zz"]
+
+
+async def test_line_items_are_read_from_their_own_endpoint_and_compared(tmp_path):
+    stripe = stripe_with_everything()
+    report = await Rig(tmp_path, stripe=stripe).run()
+    assert "/v1/payment_links/plink_1/line_items" in stripe.paths
+    link = report["verification"][2]
+    names = {check["name"]: check["ok"] for check in link["checks"]}
+    assert names["line_items.length"] is True
+    assert names["line_items[0].price"] is True  # sent an id, got the expanded price
+    assert names["line_items[0].quantity"] is True
+    assert report["verified"] is True
+
+
+@pytest.mark.parametrize(
+    "items, failed",
+    [
+        ([{"price": {"id": "price_other"}, "quantity": 1}], "line_items[0].price"),
+        ([{"price": {"id": "price_1"}, "quantity": 3}], "line_items[0].quantity"),
+        ([], "line_items.length"),
+        ([{"price": {"id": "price_1"}, "quantity": 1}] * 2, "line_items.length"),
+    ],
+)
+async def test_a_wrong_line_item_fails_verification(tmp_path, items, failed):
+    stripe = stripe_with_everything()
+    stripe.objects["/v1/payment_links/plink_1/line_items"] = {"object": "list", "data": items}
+    report = await Rig(tmp_path, stripe=stripe).run()
+    bad = [c["name"] for c in report["verification"][2]["checks"] if not c["ok"]]
+    assert bad == [failed]
+    assert report["verified"] is False
+
+
+async def test_a_list_that_cannot_be_read_back_fails_verification(tmp_path):
+    stripe = stripe_with_everything()
+    del stripe.objects["/v1/payment_links/plink_1/line_items"]
+    report = await Rig(tmp_path, stripe=stripe).run()
+    bad = [c["name"] for c in report["verification"][2]["checks"] if not c["ok"]]
+    assert bad == ["line_items"]
+
+
+def test_lists_inside_the_object_are_compared_in_place():
+    body = {"id": "prod_1", "metadata": {"run_id": "run_1"}, "images": ["a", "b"]}
+    stripe = FakeStripe({"/v1/products/prod_1": body})
+    result = {"step": "step_1", "path": "/v1/products", "object_id": "prod_1",
+              "parameters": {"images": ["a", "c"]}}  # fmt: skip
+    report = verify_object(stripe, result, "run_1")
+    assert [c["name"] for c in report["checks"] if not c["ok"]] == ["images[1]"]
+    assert stripe.paths == ["/v1/products/prod_1"]

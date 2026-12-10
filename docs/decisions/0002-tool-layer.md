@@ -102,11 +102,19 @@ subscription, and share a payment link."
 - Three objects created (product, recurring price, payment link), each after an
   approval at the gateway terminal. Reading them back through the Stripe API with the
   sandbox secret key confirmed the name, amount, currency, interval, the price's
-  product, the link's line item and the `run_id` tag on all three.
+  product, the link's line item and the `run_id` tag on all three. At the time the
+  verifier skipped lists, so I checked the line item by hand; it now reads lists such
+  as line items back and compares them.
 - The first payment link call was rejected by Stripe ("unknown parameter: active").
   The agent's single repair removed the parameter, and the corrected call went through
   a fourth approval under a new key. So the run needed four approvals for three
   objects.
+  The parameter came from the model, not from Stripe: `active` is a field of the
+  payment link object, which the retrieved API reference page describes, but it is not
+  among the 34 parameters Stripe's operation details list for creating one. The plan
+  check only looked at required parameters, so the mistake reached a person and then
+  Stripe. Since then every plan parameter, at any depth, is checked against the
+  operation's accepted list before execution, and so is a repair.
 - 5 model calls: 13,378 input tokens, 7,959 cache-write tokens, 0 cache-read tokens,
   2,227 output tokens, $0.0034. Model time 16.6 s; 42.8 s wall time including the
   approvals. The two planning calls used 2,963 and 4,430 input tokens, with operation
