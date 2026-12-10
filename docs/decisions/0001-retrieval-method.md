@@ -107,6 +107,41 @@ I did not expect this result. My best explanations, which I have not tested, are
 - Having the agent rewrite a vague question into the product's terms before searching,
   which targets the paraphrased misses directly.
 
+## Follow-up, 2026-12-07: query rewriting
+
+The last item under "What would change this" was to have the agent rewrite a question
+into Stripe's terms before searching. I tested it in week 2. The original held-out
+questions were spent on the method choice, so I wrote 20 new ones under the same rules
+(split `heldout2`: 12 paraphrased, 8 hard) and used only those. This set is mostly
+paraphrased, so its numbers are not comparable to the 40-question mix above.
+
+A small model (`claude-haiku-5-5`) turns each question into at most three short search
+queries; each is searched with vector search and the result lists are interleaved.
+
+| Questions | n | hit@5 before | hit@5 after | change (paired) | MRR@10 before | MRR@10 after | change (paired) |
+|---|---|---|---|---|---|---|---|
+| all | 20 | 0.55 (0.35-0.75) | 0.80 (0.60-0.95) | +0.25 (-0.05 to +0.55) | 0.53 (0.33-0.73) | 0.62 (0.47-0.78) | +0.10 (-0.19 to +0.38) |
+| paraphrased | 12 | 0.42 (0.17-0.75) | 0.75 (0.50-1.00) | +0.33 (-0.08 to +0.75) | 0.36 (0.14-0.62) | 0.61 (0.36-0.85) | +0.25 (-0.15 to +0.62) |
+| hard | 8 | 0.75 (0.38-1.00) | 0.88 (0.62-1.00) | +0.12 (-0.25 to +0.50) | 0.77 (0.46-1.00) | 0.65 (0.46-0.83) | -0.12 (-0.46 to +0.29) |
+
+Cost per query: $0.000061 and about 1.1 s (latency p50 40 ms before, 1,160 ms after;
+p95 110 ms before, 1,991 ms after).
+
+What I take from it:
+
+- Every change interval includes zero. With 20 questions I cannot claim rewriting
+  helps; the direction on hit@5 is positive and largest on paraphrased questions,
+  which is where it was supposed to help.
+- It can hurt ranking. Four hard questions that had the right page first dropped to
+  second or sixth, and one paraphrased question lost its page from the top 10.
+- I am keeping rewriting on in the agent. The agent reads the top 8 chunks, so finding
+  the page matters more to it than the page being first, and the cost is negligible.
+  This is a judgement on weak evidence, not a measured win.
+
+Not tested: searching the original question alongside the rewrites, which might keep
+the pages the original already ranked first. That is the first thing I would try next.
+Full results: `evals/retrieval/results/rewrite-heldout2.md`.
+
 ## Limitations
 
 - I wrote the 40 questions for this project and I also built the system. They are not
