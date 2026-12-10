@@ -1,4 +1,6 @@
+import functools
 import io
+import os
 
 import anyio
 import pytest
@@ -9,7 +11,9 @@ from policy_gateway.approval import (
     ApprovalRequest,
     TerminalApprover,
     ask,
+    discard_pending_input,
     format_request,
+    read_line_from_stdin,
 )
 
 pytestmark = pytest.mark.anyio
@@ -31,7 +35,10 @@ def terminal(answer: str | None, timeout: float = 30.0):
         seen.append(limit)
         return answer
 
-    return TerminalApprover(timeout, read_line=read_line, output=output), output, seen
+    approver = TerminalApprover(
+        timeout, read_line=read_line, discard_input=lambda: None, output=output
+    )
+    return approver, output, seen
 
 
 @pytest.mark.parametrize("answer", ["yes\n", "y\n", "YES\n", "  Yes  \n"])
@@ -91,3 +98,87 @@ async def test_ask_only_accepts_an_outcome_whose_approved_is_exactly_true(answer
             return answer
 
     assert (await ask(Odd(), REQUEST, 1.0)).approved is False
+
+
+@pytest.fixture
+def tty():
+    """A pseudo-terminal: write to `keyboard` to type, the approver reads `screen`."""
+    keyboard, screen = os.openpty()
+    yield keyboard, screen
+    os.close(keyboard)
+    os.close(screen)
+
+
+def on_terminal(screen: int, timeout: float = 0.3) -> tuple[TerminalApprover, io.StringIO]:
+    output = io.StringIO()
+    approver = TerminalApprover(
+        timeout,
+        read_line=functools.partial(read_line_from_stdin, fd=screen),
+        discard_input=functools.partial(discard_pending_input, screen),
+        output=output,
+    )
+    return approver, output
+
+
+@pytest.mark.parametrize("typed", [b"yes\n", b"y\nyes\nyes\n", b"yes"])
+async def test_input_typed_before_the_prompt_does_not_approve_it(tty, typed):
+    keyboard, screen = tty
+    os.write(keyboard, typed)
+    approver, _ = on_terminal(screen)
+    assert await approver.request(REQUEST) == ApprovalOutcome(False, "timeout")
+
+
+async def test_a_late_yes_to_one_prompt_does_not_approve_the_next(tty):
+    keyboard, screen = tty
+    approver, _ = on_terminal(screen)
+    assert await approver.request(REQUEST) == ApprovalOutcome(False, "timeout")
+    os.write(keyboard, b"yes\n")  # typed after the denial
+    assert await approver.request(REQUEST) == ApprovalOutcome(False, "timeout")
+
+
+def test_a_yes_typed_after_the_discard_is_read(tty):
+    keyboard, screen = tty
+    os.write(keyboard, b"stale\n")
+    discard_pending_input(screen)
+    os.write(keyboard, b"yes\n")
+    assert read_line_from_stdin(1.0, fd=screen) == "yes"
+    assert read_line_from_stdin(0.05, fd=screen) is None
+
+
+def test_pending_input_on_a_pipe_is_discarded_too():
+    read_end, write_end = os.pipe()
+    try:
+        os.write(write_end, b"yes\nyes\n")
+        discard_pending_input(read_end)
+        assert read_line_from_stdin(0.05, fd=read_end) is None
+    finally:
+        os.close(read_end)
+        os.close(write_end)
+
+
+async def test_input_is_discarded_before_the_prompt_is_shown():
+    events = []
+
+    class Screen(io.StringIO):
+        def write(self, text):
+            events.append("shown")
+            return super().write(text)
+
+    def read_line(limit):
+        events.append("read")
+        return "yes\n"
+
+    approver = TerminalApprover(
+        30.0, read_line=read_line, discard_input=lambda: events.append("discard"), output=Screen()
+    )
+    assert (await approver.request(REQUEST)).approved is True
+    assert events[0] == "discard"
+    assert events.index("discard") < events.index("shown") < events.index("read")
+    assert events.count("discard") == 1
+
+
+async def test_the_prompt_rings_the_terminal_bell():
+    approver, output, _ = terminal("no\n")
+    await approver.request(REQUEST)
+    assert output.getvalue().startswith("\a")
+    assert output.getvalue().count("\a") == 1

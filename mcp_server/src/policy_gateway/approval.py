@@ -1,6 +1,7 @@
 """Ask a person to approve a call, and treat anything but a clear yes as no."""
 
 import json
+import os
 import select
 import sys
 from collections.abc import Callable
@@ -47,6 +48,9 @@ async def ask(approver: Approver, request: ApprovalRequest, timeout: float) -> A
     return ApprovalOutcome(False, detail)
 
 
+BELL = "\a"  # rings the terminal so a waiting prompt is noticed
+
+
 def format_request(request: ApprovalRequest) -> str:
     lines = ["", "=" * 60, "APPROVAL NEEDED", f"  tool:   {request.tool}"]
     if request.method:
@@ -61,19 +65,31 @@ def format_request(request: ApprovalRequest) -> str:
     return "\n".join(lines) + "\n"
 
 
-def read_line_from_stdin(timeout: float) -> str | None:
-    """One line typed after this call started, or None if the time runs out.
+def discard_pending_input(fd: int | None = None) -> None:
+    """Throw away everything typed so far, so that it cannot answer the next prompt.
 
-    Anything typed before the prompt appeared is thrown away first, so a stray
-    "yes" from a moment ago cannot approve the call now on screen.
+    Reads go straight to the file descriptor, never through Python's buffered
+    stdin, so nothing typed earlier can be waiting in a buffer this cannot see.
     """
-    stream = sys.stdin
-    if stream.isatty():
+    fd = sys.stdin.fileno() if fd is None else fd
+    if os.isatty(fd):
         import termios
 
-        termios.tcflush(stream, termios.TCIFLUSH)
-    ready, _, _ = select.select([stream], [], [], timeout)
-    return stream.readline() if ready else None
+        # also drops a line that was typed but not yet finished with Enter
+        termios.tcflush(fd, termios.TCIFLUSH)
+    while select.select([fd], [], [], 0)[0]:
+        if not os.read(fd, 4096):  # end of input
+            break
+
+
+def read_line_from_stdin(timeout: float, fd: int | None = None) -> str | None:
+    """The next line typed, or None if the time runs out."""
+    fd = sys.stdin.fileno() if fd is None else fd
+    ready, _, _ = select.select([fd], [], [], timeout)
+    if not ready:
+        return None
+    data = os.read(fd, 4096).decode("utf-8", errors="replace")
+    return data.splitlines()[0] if data.strip() else ""
 
 
 class TerminalApprover:
@@ -84,10 +100,12 @@ class TerminalApprover:
         timeout: float,
         *,
         read_line: Callable[[float], str | None] = read_line_from_stdin,
+        discard_input: Callable[[], None] = discard_pending_input,
         output: TextIO | None = None,
     ) -> None:
         self.timeout = timeout
         self._read_line = read_line
+        self._discard_input = discard_input
         self._output = output
         self._lock = anyio.Lock()  # one prompt on screen at a time
 
@@ -97,7 +115,10 @@ class TerminalApprover:
 
     def _prompt(self, request: ApprovalRequest) -> ApprovalOutcome:
         output = self._output or sys.stderr
-        output.write(format_request(request))
+        # Before the prompt is shown: an answer only counts if it was typed
+        # while this call was on screen.
+        self._discard_input()
+        output.write(BELL + format_request(request))
         output.write(f"Type 'yes' to approve (anything else denies, {self.timeout:.0f}s): ")
         output.flush()
         line = self._read_line(self.timeout)
