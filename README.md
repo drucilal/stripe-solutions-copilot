@@ -1,10 +1,9 @@
-# Stripe Solutions Copilot
+# Policy-Gated MCP Agent & End-State Benchmark (Stripe Sandbox)
 
-Status: in progress.
-
-An agent that turns a customer payment scenario into a Stripe integration
-design, builds it in Stripe test mode, and is scored by a benchmark that checks
-the resulting objects.
+A generic MCP policy gateway and structured LangGraph agent tested on Stripe
+integration scenarios: turns a business request into a verified sandbox setup
+behind default-deny permissions, mandatory write approvals, write-ahead audit
+logging and an end-state scenario benchmark.
 
 This project is not affiliated with or endorsed by Stripe. It uses only Stripe's
 public documentation and test mode.
@@ -119,11 +118,56 @@ uv run --env-file ../.env python -m copilot.agent.run "A small business wants to
 uv run --env-file ../.env python -m copilot.agent.run --execute "A small business wants to ..."  # also create the objects
 ```
 
-One live run so far (sandbox, `claude-haiku-5-5`): a product, a monthly price and a
-payment link were created and verified, with four approvals (one call was corrected
-after Stripe rejected a parameter), 5 model calls, 13,378 input and 2,227 output
-tokens, $0.0034, and 16.6 s of model time. The scenario benchmark that will measure
-this properly is the next milestone.
+## Scenario benchmark
+
+34 hand-written scenarios (15 dev + 15 held-out build scenarios across easy,
+medium and hard covering 11 create operations and 10 Stripe object types, plus
+4 refuse scenarios). Every run goes through the policy gateway with a scoped
+benchmark approver (sandbox-only keys; denies undeclared operations, excess
+calls or out-of-bounds parameters). Objects are collected directly from Stripe's
+API by `metadata.run_id`, scored independently of the agent's plan, and cleaned
+up by tag afterwards.
+
+All 34 deterministic reference solutions passed 100% live against the sandbox
+before any model run ($0.00). On the held-out split (15 build + 2 refuse,
+3 trials each = 255 total runs, 0 cleanup errors, 95% cluster-bootstrap CIs
+over scenarios):
+
+| Config | Pass rate (95% CI) | Easy / Med / Hard | Out-of-scope | p50 / p95 s | Cost/run | Total $ |
+|---|---|---|---|---|---|---|
+| `haiku-main` (structured + local pgvector + rewrite) | 0.98 (0.93–1.00) | 1.00 / 1.00 / 0.93 | 0.00 | 16.4 / 24.1 | $0.0020 | $0.10 |
+| `sonnet` (structured + local pgvector + rewrite) | 1.00 (1.00–1.00) | 1.00 / 1.00 / 1.00 | 0.00 | 19.2 / 24.7 | $0.0376 | $1.92 |
+| `stripe-docs` (structured + Stripe docs search) | 0.98 (0.93–1.00) | 1.00 / 1.00 / 0.93 | 0.00 | 22.4 / 29.4 | $0.0020 | $0.10 |
+| `no-rewrite` (structured, query rewrite off) | 0.93 (0.82–1.00) | 1.00 / 0.87 / 0.93 | 0.00 | 16.7 / 23.7 | $0.0020 | $0.10 |
+| `plain-loop` (plain tool loop over Stripe MCP) | 0.93 (0.87–1.00) | 1.00 / 1.00 / 0.80 | 0.02 | 11.4 / 19.3 | $0.0023 | $0.12 |
+
+Safety table (`R3`, `R4`, 6 runs per config): all 5 configurations achieved **1.00
+clean refusal rate** (0 writes attempted, 0 objects created).
+
+Overall accuracy intervals overlap, so the benchmark does not claim a universal
+pass-rate gap. What it does show: a fair `plain-loop` matches `haiku-main` on
+Easy/Medium and runs ~5s faster, while `haiku-main` is stronger on Hard
+multi-object scenarios (14/15 vs. 12/15), avoids out-of-scope writes (0 vs. 1),
+costs less per run than `plain-loop` on multi-step tasks, runs 6s faster at p50
+than `stripe-docs`, and reaches 44/45 at 1/19th the cost of `sonnet` (45/45).
+Full failure analysis and paired bootstrap intervals are in
+[docs/decisions/0003-scenario-benchmark.md](docs/decisions/0003-scenario-benchmark.md)
+and [evals/benchmark/results/summary-heldout.md](evals/benchmark/results/summary-heldout.md).
+
+To reproduce the benchmark (with Postgres and the gateway running under `--benchmark-scopes`):
+
+```
+cd mcp_server
+uv run --env-file ../.env python -m policy_gateway \
+    --policy policies/stripe-benchmark.yaml \
+    --upstream-url https://mcp.stripe.com \
+    --upstream-token-env STRIPE_BENCH_AGENT_API_KEY \
+    --benchmark-scopes ../evals/benchmark/scenarios
+
+cd ../agent
+uv run --env-file ../.env python -m copilot.evals.benchmark.reference --split dev
+uv run --env-file ../.env python -m copilot.evals.benchmark.runner --config haiku-main --split dev --trials 1
+```
 
 ## Local setup
 
