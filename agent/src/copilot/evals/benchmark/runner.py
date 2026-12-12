@@ -201,6 +201,14 @@ async def run_benchmark(
             with output_path.open("a", encoding="utf-8") as handle:
                 handle.write(json.dumps(record) + "\n")
                 handle.flush()
+            status = "PASS" if record["passed"] else "FAIL"
+            print(
+                f"[{len(records)}/{len(scenarios) * trials}] {config_name} {scenario.id} t{trial}: "
+                f"{status} ({record['checks_passed']}/{record['checks_total']} checks, "
+                f"oos={record['out_of_scope_calls']}, {record['wall_seconds']:.1f}s, "
+                f"${record['cost_usd']:.4f}, total=${spent:.3f})",
+                flush=True,
+            )
 
     return records
 
