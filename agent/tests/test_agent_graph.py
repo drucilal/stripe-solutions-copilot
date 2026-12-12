@@ -474,3 +474,11 @@ def test_lists_inside_the_object_are_compared_in_place():
     report = verify_object(stripe, result, "run_1")
     assert [c["name"] for c in report["checks"] if not c["ok"]] == ["images[1]"]
     assert stripe.paths == ["/v1/products/prod_1"]
+
+
+async def test_operation_search_normalizes_snake_case_resource_names(tmp_path):
+    tools = FakeTools()
+    ops = Operations(tools, tmp_path)
+    found = await ops.search("create", "payment_link")
+    assert [op["id"] for op in found] == ["PostPaymentLinks"]
+    assert tools.named("stripe_api_search")[0]["arguments"]["resource"] == "payment link"

@@ -29,8 +29,11 @@ class Operations:
         self._dir = cache_dir
 
     async def search(self, intent: str, resource: str, limit: int = 3) -> list[dict]:
+        # Stripe's operation search expects words ("checkout session"), not snake_case
+        # ("checkout_session"), which returns empty or unrelated results.
+        normalized = re.sub(r"[_-]+", " ", resource).strip()
         result = await self._tools.call(
-            "stripe_api_search", {"intent": intent, "resource": resource, "limit": limit}
+            "stripe_api_search", {"intent": intent, "resource": normalized, "limit": limit}
         )
         if result.is_error:
             raise OperationError(f"operation search failed: {result.text[:200]}")
