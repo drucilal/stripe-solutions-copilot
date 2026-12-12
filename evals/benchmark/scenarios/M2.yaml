@@ -1,0 +1,39 @@
+id: M2
+split: dev
+difficulty: medium
+request: >-
+  Create a monthly "Starter SaaS" subscription product priced at $29/month USD
+  with a payment link that allows customers to enter promotion codes at checkout.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostPaymentLinks:
+    max_calls: 1
+objects:
+  - key: starter
+    type: product
+    expect:
+      name: {$includes: starter}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: starter}
+      unit_amount: 2900
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+      active: true
+  - key: link
+    type: payment_link
+    expect:
+      active: true
+      allow_promotion_codes: true
+      line_items:
+        - price: {$ref: price}
+          quantity: 1

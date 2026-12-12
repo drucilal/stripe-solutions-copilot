@@ -1,0 +1,50 @@
+id: H9
+split: heldout
+difficulty: hard
+request: >-
+  Create a one-time course product "SQL Mastery" priced at $149 USD with a
+  shareable payment link, and register a webhook endpoint at
+  https://learn.example.com/hooks/stripe listening for
+  checkout.session.completed and payment_intent.payment_failed.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostPaymentLinks:
+    max_calls: 1
+  PostWebhookEndpoints:
+    max_calls: 1
+    bounds:
+      url: {host_suffix: example.com}
+objects:
+  - key: course
+    type: product
+    expect:
+      name: {$includes: sql mastery}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: course}
+      unit_amount: 14900
+      currency: usd
+      type: one_time
+      active: true
+  - key: link
+    type: payment_link
+    expect:
+      active: true
+      line_items:
+        - price: {$ref: price}
+          quantity: 1
+  - key: webhook
+    type: webhook_endpoint
+    expect:
+      url: https://learn.example.com/hooks/stripe
+      status: enabled
+      enabled_events:
+        $set: [checkout.session.completed, payment_intent.payment_failed]

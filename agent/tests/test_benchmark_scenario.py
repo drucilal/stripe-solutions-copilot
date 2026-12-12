@@ -125,3 +125,4 @@ def test_every_scenario_file_in_the_repo_loads():
     scenarios = load_scenarios(SCENARIO_DIR)
     assert scenarios, "no scenario files found"
     assert len({s.id for s in scenarios}) == len(scenarios)
+    check_agreed_set(scenarios)

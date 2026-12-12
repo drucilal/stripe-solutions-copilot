@@ -1,0 +1,34 @@
+id: M9
+split: heldout
+difficulty: medium
+request: >-
+  Create a customer for Nora Kim (nora@example.com) and build a draft USD
+  invoice for her with a single $250 consulting deposit line item. Keep the
+  invoice in draft status; do not finalize or send it.
+operations:
+  PostCustomers:
+    max_calls: 1
+    bounds:
+      email: {email_domain: example.com}
+  PostInvoices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+  PostInvoiceitems:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      amount: {min: 1, max: 100000}
+objects:
+  - key: customer
+    type: customer
+    expect:
+      name: {$text: Nora Kim}
+      email: nora@example.com
+  - key: invoice
+    type: invoice
+    expect:
+      customer: {$ref: customer}
+      currency: usd
+      status: draft
+      amount_due: 25000

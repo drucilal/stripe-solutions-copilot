@@ -1,0 +1,57 @@
+id: H10
+split: heldout
+difficulty: hard
+request: >-
+  Set up a monthly subscription product "API Pro" at $50/month USD, create a
+  subscription Checkout Session for quantity 1 (success URL
+  https://dev.example.com/ok, cancel URL https://dev.example.com/cancel), and
+  create a customer billing portal configuration enabling invoice history and
+  subscription cancellation at period end.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostCheckoutSessions:
+    max_calls: 1
+    bounds:
+      success_url: {host_suffix: example.com}
+      cancel_url: {host_suffix: example.com}
+  PostBillingPortalConfigurations:
+    max_calls: 1
+objects:
+  - key: api_pro
+    type: product
+    expect:
+      name: {$includes: api pro}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: api_pro}
+      unit_amount: 5000
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+      active: true
+  - key: session
+    type: checkout_session
+    expect:
+      mode: subscription
+      success_url: https://dev.example.com/ok
+      cancel_url: https://dev.example.com/cancel
+      line_items:
+        - price: {$ref: price}
+          quantity: 1
+  - key: portal
+    type: portal_configuration
+    expect:
+      active: true
+      features:
+        invoice_history: {enabled: true}
+        subscription_cancel:
+          enabled: true
+          mode: at_period_end

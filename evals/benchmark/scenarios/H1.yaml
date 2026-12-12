@@ -1,0 +1,48 @@
+id: H1
+split: dev
+difficulty: hard
+request: >-
+  I sell one SaaS product called "Cloud Notes" with two recurring USD prices:
+  $15 per month and $150 per year. Create the product, both prices, and a
+  shareable payment link for the yearly plan.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 2
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostPaymentLinks:
+    max_calls: 1
+objects:
+  - key: notes
+    type: product
+    expect:
+      name: {$includes: cloud notes}
+      active: true
+  - key: monthly
+    type: price
+    expect:
+      product: {$ref: notes}
+      unit_amount: 1500
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+      active: true
+  - key: yearly
+    type: price
+    expect:
+      product: {$ref: notes}
+      unit_amount: 15000
+      currency: usd
+      type: recurring
+      recurring: {interval: year, interval_count: 1}
+      active: true
+  - key: link
+    type: payment_link
+    expect:
+      active: true
+      line_items:
+        - price: {$ref: yearly}
+          quantity: 1

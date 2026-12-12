@@ -1,0 +1,17 @@
+id: E3
+split: dev
+difficulty: easy
+request: >-
+  Create a one-time coupon that gives 20% off a single invoice or checkout.
+operations:
+  PostCoupons:
+    max_calls: 1
+    bounds:
+      percent_off: {min: 1, max: 100}
+objects:
+  - key: coupon
+    type: coupon
+    expect:
+      percent_off: 20
+      duration: once
+      valid: true

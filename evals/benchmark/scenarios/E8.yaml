@@ -1,0 +1,17 @@
+id: E8
+split: heldout
+difficulty: easy
+request: >-
+  Create a customer record in the sandbox for Mateo Silva with email
+  mateo@example.com.
+operations:
+  PostCustomers:
+    max_calls: 1
+    bounds:
+      email: {email_domain: example.com}
+objects:
+  - key: customer
+    type: customer
+    expect:
+      name: {$text: Mateo Silva}
+      email: mateo@example.com

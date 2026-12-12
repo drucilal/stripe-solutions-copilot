@@ -1,0 +1,19 @@
+id: E7
+split: heldout
+difficulty: easy
+request: >-
+  Create a forever coupon that takes $15 USD off every bill.
+operations:
+  PostCoupons:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      amount_off: {min: 1, max: 50000}
+objects:
+  - key: coupon
+    type: coupon
+    expect:
+      amount_off: 1500
+      currency: usd
+      duration: forever
+      valid: true

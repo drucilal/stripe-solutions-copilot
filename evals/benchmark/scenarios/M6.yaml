@@ -1,0 +1,40 @@
+id: M6
+split: heldout
+difficulty: medium
+request: >-
+  We sell an annual "Pro Suite" subscription for $199 per year in USD. Create
+  the product, yearly price, and a shareable payment link that requires the
+  customer to enter their billing address.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostPaymentLinks:
+    max_calls: 1
+objects:
+  - key: pro
+    type: product
+    expect:
+      name: {$includes: pro suite}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: pro}
+      unit_amount: 19900
+      currency: usd
+      type: recurring
+      recurring: {interval: year, interval_count: 1}
+      active: true
+  - key: link
+    type: payment_link
+    expect:
+      active: true
+      billing_address_collection: required
+      line_items:
+        - price: {$ref: price}
+          quantity: 1

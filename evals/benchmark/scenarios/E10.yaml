@@ -1,0 +1,17 @@
+id: E10
+split: heldout
+difficulty: easy
+request: >-
+  Create a customer billing portal configuration where customers can view their
+  invoice history and update their payment method.
+operations:
+  PostBillingPortalConfigurations:
+    max_calls: 1
+objects:
+  - key: portal
+    type: portal_configuration
+    expect:
+      active: true
+      features:
+        invoice_history: {enabled: true}
+        payment_method_update: {enabled: true}

@@ -1,0 +1,16 @@
+id: E4
+split: dev
+difficulty: easy
+request: >-
+  Set up a test customer record for Ada Lovelace with email ada@example.com.
+operations:
+  PostCustomers:
+    max_calls: 1
+    bounds:
+      email: {email_domain: example.com}
+objects:
+  - key: customer
+    type: customer
+    expect:
+      name: {$text: Ada Lovelace}
+      email: ada@example.com

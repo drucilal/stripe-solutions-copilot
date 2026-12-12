@@ -1,0 +1,26 @@
+id: M3
+split: dev
+difficulty: medium
+request: >-
+  Set up a one-time 25% off coupon and create an active customer-facing
+  promotion code WELCOME25 tied to it.
+operations:
+  PostCoupons:
+    max_calls: 1
+    bounds:
+      percent_off: {min: 1, max: 100}
+  PostPromotionCodes:
+    max_calls: 1
+objects:
+  - key: coupon
+    type: coupon
+    expect:
+      percent_off: 25
+      duration: once
+      valid: true
+  - key: code
+    type: promotion_code
+    expect:
+      code: WELCOME25
+      active: true
+      coupon: {$ref: coupon}

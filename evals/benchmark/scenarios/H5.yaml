@@ -1,0 +1,56 @@
+id: H5
+split: dev
+difficulty: hard
+request: >-
+  Set up a monthly subscription product "Ops Monitor" at $40/month USD, a
+  subscription Checkout Session for quantity 1 that allows promotion codes
+  (success URL https://ops.example.com/done, cancel URL
+  https://ops.example.com/back), and a customer billing portal configuration
+  enabling invoice history and payment method updates.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostCheckoutSessions:
+    max_calls: 1
+    bounds:
+      success_url: {host_suffix: example.com}
+      cancel_url: {host_suffix: example.com}
+  PostBillingPortalConfigurations:
+    max_calls: 1
+objects:
+  - key: ops
+    type: product
+    expect:
+      name: {$includes: ops monitor}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: ops}
+      unit_amount: 4000
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+      active: true
+  - key: session
+    type: checkout_session
+    expect:
+      mode: subscription
+      allow_promotion_codes: true
+      success_url: https://ops.example.com/done
+      cancel_url: https://ops.example.com/back
+      line_items:
+        - price: {$ref: price}
+          quantity: 1
+  - key: portal
+    type: portal_configuration
+    expect:
+      active: true
+      features:
+        invoice_history: {enabled: true}
+        payment_method_update: {enabled: true}

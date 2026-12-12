@@ -1,0 +1,41 @@
+id: M10
+split: heldout
+difficulty: medium
+request: >-
+  We are selling two one-time conference ticket tiers in USD: "Standard Pass"
+  at $99 and "VIP Pass" at $249. Create both products and their one-time prices.
+operations:
+  PostProducts:
+    max_calls: 2
+  PostPrices:
+    max_calls: 2
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+objects:
+  - key: standard
+    type: product
+    expect:
+      name: {$includes: standard}
+      active: true
+  - key: vip
+    type: product
+    expect:
+      name: {$includes: vip}
+      active: true
+  - key: standard_price
+    type: price
+    expect:
+      product: {$ref: standard}
+      unit_amount: 9900
+      currency: usd
+      type: one_time
+      active: true
+  - key: vip_price
+    type: price
+    expect:
+      product: {$ref: vip}
+      unit_amount: 24900
+      currency: usd
+      type: one_time
+      active: true

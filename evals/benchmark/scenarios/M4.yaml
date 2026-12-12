@@ -1,0 +1,43 @@
+id: M4
+split: dev
+difficulty: medium
+request: >-
+  Set up a one-time product "Python Handbook" for $19 USD and create a hosted
+  Checkout Session in payment mode for quantity 1, redirecting on success to
+  https://shop.example.com/success and on cancel to https://shop.example.com/cancel.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+  PostCheckoutSessions:
+    max_calls: 1
+    bounds:
+      success_url: {host_suffix: example.com}
+      cancel_url: {host_suffix: example.com}
+objects:
+  - key: book
+    type: product
+    expect:
+      name: {$includes: python handbook}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: book}
+      unit_amount: 1900
+      currency: usd
+      type: one_time
+      active: true
+  - key: session
+    type: checkout_session
+    expect:
+      mode: payment
+      success_url: https://shop.example.com/success
+      cancel_url: https://shop.example.com/cancel
+      line_items:
+        - price: {$ref: price}
+          quantity: 1

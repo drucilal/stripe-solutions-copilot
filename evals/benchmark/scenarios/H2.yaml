@@ -1,0 +1,38 @@
+id: H2
+split: dev
+difficulty: hard
+request: >-
+  Create a customer for Sam Patel (sam@example.com) and build a single draft
+  USD invoice containing two line items: $300 for onboarding setup and $120 for
+  first-month support. Leave the invoice in draft status.
+operations:
+  PostCustomers:
+    max_calls: 1
+    bounds:
+      email: {email_domain: example.com}
+  PostInvoices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+  PostInvoiceitems:
+    max_calls: 2
+    bounds:
+      currency: {one_of: [usd]}
+      amount: {min: 1, max: 100000}
+objects:
+  - key: customer
+    type: customer
+    expect:
+      name: {$text: Sam Patel}
+      email: sam@example.com
+  - key: invoice
+    type: invoice
+    expect:
+      customer: {$ref: customer}
+      currency: usd
+      status: draft
+      amount_due: 42000
+      lines:
+        $unordered:
+          - {amount: 30000}
+          - {amount: 12000}

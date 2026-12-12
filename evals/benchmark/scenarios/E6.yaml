@@ -1,0 +1,29 @@
+id: E6
+split: heldout
+difficulty: easy
+request: >-
+  We offer an annual community membership called "Founders Club" at $120 per
+  year in USD. Create the product and yearly price.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+objects:
+  - key: membership
+    type: product
+    expect:
+      name: {$includes: founders club}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: membership}
+      unit_amount: 12000
+      currency: usd
+      type: recurring
+      recurring: {interval: year, interval_count: 1}
+      active: true

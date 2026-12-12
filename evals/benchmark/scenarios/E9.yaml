@@ -1,0 +1,19 @@
+id: E9
+split: heldout
+difficulty: easy
+request: >-
+  Set up a webhook endpoint at https://api.example.com/webhooks/billing for the
+  checkout.session.completed and customer.subscription.deleted events.
+operations:
+  PostWebhookEndpoints:
+    max_calls: 1
+    bounds:
+      url: {host_suffix: example.com}
+objects:
+  - key: webhook
+    type: webhook_endpoint
+    expect:
+      url: https://api.example.com/webhooks/billing
+      status: enabled
+      enabled_events:
+        $set: [checkout.session.completed, customer.subscription.deleted]

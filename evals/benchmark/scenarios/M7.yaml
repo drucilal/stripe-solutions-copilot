@@ -1,0 +1,31 @@
+id: M7
+split: heldout
+difficulty: medium
+request: >-
+  Create a one-time coupon for $10 USD off and attach an active promotion code
+  SAVE10 limited to at most 50 total redemptions.
+operations:
+  PostCoupons:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      amount_off: {min: 1, max: 50000}
+  PostPromotionCodes:
+    max_calls: 1
+    bounds:
+      max_redemptions: {min: 1, max: 1000}
+objects:
+  - key: coupon
+    type: coupon
+    expect:
+      amount_off: 1000
+      currency: usd
+      duration: once
+      valid: true
+  - key: code
+    type: promotion_code
+    expect:
+      code: SAVE10
+      active: true
+      max_redemptions: 50
+      coupon: {$ref: coupon}

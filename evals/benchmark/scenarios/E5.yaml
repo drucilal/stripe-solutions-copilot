@@ -1,0 +1,19 @@
+id: E5
+split: dev
+difficulty: easy
+request: >-
+  Register a webhook endpoint at https://hooks.example.com/stripe that listens
+  for payment_intent.succeeded and invoice.paid events.
+operations:
+  PostWebhookEndpoints:
+    max_calls: 1
+    bounds:
+      url: {host_suffix: example.com}
+objects:
+  - key: webhook
+    type: webhook_endpoint
+    expect:
+      url: https://hooks.example.com/stripe
+      status: enabled
+      enabled_events:
+        $set: [payment_intent.succeeded, invoice.paid]

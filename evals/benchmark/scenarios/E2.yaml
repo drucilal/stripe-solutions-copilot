@@ -1,0 +1,29 @@
+id: E2
+split: dev
+difficulty: easy
+request: >-
+  I publish a paid newsletter called "Weekly Signal" for $9 per month. Create
+  the product and monthly recurring price in USD.
+operations:
+  PostProducts:
+    max_calls: 1
+  PostPrices:
+    max_calls: 1
+    bounds:
+      currency: {one_of: [usd]}
+      unit_amount: {min: 1, max: 100000}
+objects:
+  - key: newsletter
+    type: product
+    expect:
+      name: {$includes: weekly signal}
+      active: true
+  - key: price
+    type: price
+    expect:
+      product: {$ref: newsletter}
+      unit_amount: 900
+      currency: usd
+      type: recurring
+      recurring: {interval: month, interval_count: 1}
+      active: true

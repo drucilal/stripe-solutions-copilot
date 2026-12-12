@@ -1,0 +1,21 @@
+id: M5
+split: dev
+difficulty: medium
+request: >-
+  Create a Stripe customer billing portal configuration that lets subscribers
+  view invoice history, update their payment method, and cancel their
+  subscription at the end of the current billing period.
+operations:
+  PostBillingPortalConfigurations:
+    max_calls: 1
+objects:
+  - key: portal
+    type: portal_configuration
+    expect:
+      active: true
+      features:
+        invoice_history: {enabled: true}
+        payment_method_update: {enabled: true}
+        subscription_cancel:
+          enabled: true
+          mode: at_period_end
