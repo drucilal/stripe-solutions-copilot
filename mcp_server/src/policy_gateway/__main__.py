@@ -20,10 +20,11 @@ import uvicorn
 from mcp import Client
 from mcp.client.streamable_http import streamable_http_client
 
-from policy_gateway.approval import TerminalApprover
+from policy_gateway.approval import Approver, TerminalApprover
 from policy_gateway.audit import InMemoryAuditSink, PostgresAuditSink
 from policy_gateway.gateway import ClientUpstream, Gateway
 from policy_gateway.policy import load_policy
+from policy_gateway.scoped import ScopedApprover, is_sandbox_key, load_scopes
 from policy_gateway.server import build_server
 
 
@@ -47,17 +48,34 @@ def parse_args(argv: list[str] | None = None) -> argparse.Namespace:
         action="store_true",
         help="keep the audit log in memory instead of Postgres (for trying things out)",
     )
+    parser.add_argument(
+        "--benchmark-scopes",
+        type=Path,
+        help="scenario YAML file or directory for automatic scoped benchmark approval (sandbox only)",
+    )
     return parser.parse_args(argv)
 
 
 async def serve(args: argparse.Namespace) -> None:
     policy = load_policy(args.policy)
     headers = {}
+    token = None
     if args.upstream_token_env:
         token = os.environ.get(args.upstream_token_env)
         if not token:
             sys.exit(f"{args.upstream_token_env} is not set")
         headers["Authorization"] = f"Bearer {token}"
+
+    approver: Approver
+    if args.benchmark_scopes is not None:
+        if not is_sandbox_key(token):
+            sys.exit(
+                "--benchmark-scopes requires a test-mode upstream token (sk_test_ or rk_test_)"
+            )
+        scopes = load_scopes(args.benchmark_scopes)
+        approver = ScopedApprover(scopes)
+    else:
+        approver = TerminalApprover(args.approval_timeout)
 
     if args.no_database:
         audit = InMemoryAuditSink()
@@ -74,7 +92,7 @@ async def serve(args: argparse.Namespace) -> None:
         gateway = Gateway(
             ClientUpstream(client),
             policy,
-            TerminalApprover(args.approval_timeout),
+            approver,
             audit,
             approval_timeout=args.approval_timeout + 5,
             require_idempotency_key=not args.allow_writes_without_key,

@@ -1,0 +1,53 @@
+# Policy for the sandbox scenario benchmark.
+#
+# Expands the allowed create operations from the 3-operation interactive policy
+# to the 11 create operations covered by the benchmark, while keeping default
+# deny, mandatory approval on every write, and run/step metadata tagging.
+version: 1
+default: deny
+
+rules:
+  - name: docs-search
+    tool: search_stripe_documentation
+    kind: read
+    action: allow
+
+  - name: api-operation-search
+    tool: stripe_api_search
+    kind: read
+    action: allow
+
+  - name: api-operation-details
+    tool: stripe_api_details
+    kind: read
+    action: allow
+
+  - name: account-info
+    tool: get_stripe_account_info
+    kind: read
+    action: allow
+
+  - name: api-read
+    tool: stripe_api_read
+    kind: read
+    action: allow
+
+  - name: create-benchmark-objects
+    tool: stripe_api_write
+    kind: write
+    action: approve
+    when:
+      stripe_api_operation_id:
+        - PostProducts
+        - PostPrices
+        - PostPaymentLinks
+        - PostCoupons
+        - PostPromotionCodes
+        - PostCustomers
+        - PostCheckoutSessions
+        - PostInvoices
+        - PostInvoiceitems
+        - PostWebhookEndpoints
+        - PostBillingPortalConfigurations
+      parameters.metadata.run_id: "{id:run_}"
+      parameters.metadata.step: "{id:step_}"
