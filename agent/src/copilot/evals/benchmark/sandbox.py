@@ -237,6 +237,11 @@ class StripeSandbox:
             if item.get("active") is False:
                 report.skipped.append({"type": kind, "id": obj_id, "reason": "already inactive"})
                 return
+            if kind == "portal_configuration" and item.get("is_default") is True:
+                report.skipped.append(
+                    {"type": kind, "id": obj_id, "reason": "default portal configuration"}
+                )
+                return
             action = ("post", f"{CLEANUP_ENDPOINTS[kind]}/{obj_id}", {"active": "false"})
         elif kind == "checkout_session":
             if item.get("status") != "open":

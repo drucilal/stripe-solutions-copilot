@@ -141,3 +141,29 @@ def test_cleanup_dry_run_makes_no_mutations():
     assert len(report.cleaned) == 1
     assert report.cleaned[0]["action"].startswith("dry_run:")
     assert all(verb == "GET" for verb, _, _ in api.calls)
+
+
+def test_cleanup_skips_default_portal_configuration():
+    run_id = "run_bench_H5_1"
+    api = FakeStripeApi(
+        lists={
+            "/v1/billing_portal/configurations": [
+                {
+                    "id": "bpc_default",
+                    "active": True,
+                    "is_default": True,
+                    "metadata": {"run_id": run_id},
+                },
+                {
+                    "id": "bpc_extra",
+                    "active": True,
+                    "is_default": False,
+                    "metadata": {"run_id": run_id},
+                },
+            ]
+        }
+    )
+    report = StripeSandbox(api).cleanup(run_id=run_id)
+    assert report.errors == []
+    assert [s["id"] for s in report.skipped] == ["bpc_default"]
+    assert [c["id"] for c in report.cleaned] == ["bpc_extra"]
