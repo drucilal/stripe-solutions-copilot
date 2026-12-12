@@ -14,8 +14,10 @@ class Rewrite(BaseModel):
 class StripeObject(BaseModel):
     type: str = Field(description="Singular Stripe object name, for example 'product'.")
     action: Literal["create", "later"] = Field(
-        description="'create' if it should be created now in the sandbox, 'later' if it is "
-        "created at run time by a customer action or by the business's own code."
+        description="'create' for every object the scenario explicitly asks to create or set up "
+        "now in the sandbox (including a specifically requested checkout session, draft invoice, "
+        "customer, webhook endpoint, or billing portal configuration); 'later' for objects only "
+        "created later when future buyers pay. Do not mark unrequested objects as 'create'."
     )
     purpose: str
     key_settings: list[str]
