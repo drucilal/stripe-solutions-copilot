@@ -280,9 +280,9 @@ async def _run_cli(args: argparse.Namespace) -> None:
         )
         return
 
-    bench_key = os.environ.get("STRIPE_BENCH_SECRET_KEY")
+    bench_key = os.environ.get("STRIPE_BENCH_SECRET_KEY") or os.environ.get("STRIPE_SECRET_KEY")
     if not bench_key:
-        raise SystemExit("STRIPE_BENCH_SECRET_KEY is not set")
+        raise SystemExit("STRIPE_BENCH_SECRET_KEY (or STRIPE_SECRET_KEY) is not set")
 
     output_path = args.output or (RESULTS_DIR / f"{config.name}-{args.split}.jsonl")
     api = HttpStripeApi(bench_key)

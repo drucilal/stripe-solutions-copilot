@@ -662,9 +662,9 @@ async def execute_reference(
 async def _run_cli(args: argparse.Namespace) -> list[dict[str, Any]]:
     from mcp import Client
 
-    key = os.environ.get("STRIPE_BENCH_SECRET_KEY")
+    key = os.environ.get("STRIPE_BENCH_SECRET_KEY") or os.environ.get("STRIPE_SECRET_KEY")
     if not key:
-        raise SystemExit("STRIPE_BENCH_SECRET_KEY is not set")
+        raise SystemExit("STRIPE_BENCH_SECRET_KEY (or STRIPE_SECRET_KEY) is not set")
     scenarios = load_scenarios(SCENARIO_DIR)
     if args.split != "all":
         scenarios = [s for s in scenarios if s.split == args.split]
