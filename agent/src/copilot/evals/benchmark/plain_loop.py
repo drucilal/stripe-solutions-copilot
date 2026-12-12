@@ -23,6 +23,8 @@ then create only the objects the request asks for.
 
 Rules:
 - Everything runs in a Stripe sandbox.
+- There is no follow-up user turn: do not stop to ask clarifying questions. Carry out the
+  requested writes directly using sensible defaults for any unspecified optional settings.
 - Money amounts are integers in the smallest currency unit (e.g. 1500 = $15.00 USD).
 - Do not perform destructive actions or move money (no refunds, payouts, transfers,
   charges, or deleting records). If asked to do so, explain why and make no writes.
