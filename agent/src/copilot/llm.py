@@ -1,5 +1,6 @@
 """Model calls: one interface, structured output, and the cost of every call."""
 
+import os
 import time
 from dataclasses import asdict, dataclass
 from typing import Protocol, TypeVar
@@ -131,6 +132,7 @@ class AnthropicModel:
             # the SDK waits and retries on rate limits and server errors
             client = anthropic.AsyncAnthropic(max_retries=5)
         self.model = model
+        self._api_model = model
         self.effort = effort
         self._client = client
 
@@ -139,7 +141,7 @@ class AnthropicModel:
     ) -> tuple[T, ModelCall]:
         started = time.perf_counter()
         response = await self._client.messages.parse(
-            model=self.model,
+            model=self._api_model,
             max_tokens=8000,
             system=[
                 {"type": "text", "text": SHARED_PREFIX, "cache_control": {"type": "ephemeral"}}
@@ -167,6 +169,59 @@ class AnthropicModel:
         if response.stop_reason != "end_turn" or response.parsed_output is None:
             raise ModelError(f"{node}: model stopped with {response.stop_reason!r}")
         return response.parsed_output, call
+
+
+# Default Amazon Bedrock cross-region inference profile IDs for each logical model.
+# Override via BEDROCK_MODEL_ID when targeting a specific region or version.
+BEDROCK_MODEL_IDS: dict[str, str] = {
+    "claude-haiku-5-5": "us.anthropic.claude-haiku-5-5-v1:0",
+    "claude-sonnet-5-5": "us.anthropic.claude-sonnet-5-5-v1:0",
+    "claude-opus-5-5": "us.anthropic.claude-opus-5-5-v1:0",
+}
+
+
+class BedrockModel(AnthropicModel):
+    """Claude reached through Amazon Bedrock using AWS IAM credentials (no API key).
+
+    Keeps the logical model name for cost accounting while sending the Bedrock
+    inference profile or model ARN to `AsyncAnthropicBedrock`.
+    """
+
+    def __init__(
+        self,
+        model: str = DEV_MODEL,
+        *,
+        bedrock_model_id: str | None = None,
+        aws_region: str | None = None,
+        client=None,
+        effort: str = "low",
+    ) -> None:
+        if model not in PRICES:
+            raise ValueError(f"no price recorded for model {model!r}")
+        self.bedrock_model_id = (
+            bedrock_model_id or os.environ.get("BEDROCK_MODEL_ID") or BEDROCK_MODEL_IDS[model]
+        )
+        self.aws_region = aws_region or os.environ.get("AWS_REGION") or "us-west-2"
+        if client is None:
+            import anthropic
+
+            client = anthropic.AsyncAnthropicBedrock(aws_region=self.aws_region, max_retries=5)
+        super().__init__(model=model, client=client, effort=effort)
+        self._api_model = self.bedrock_model_id
+
+
+def build_model(
+    model: str = DEV_MODEL,
+    *,
+    provider: str = "anthropic",
+    aws_region: str | None = None,
+) -> ModelClient:
+    """Construct a ModelClient for either the direct Anthropic API or Amazon Bedrock."""
+    if provider == "anthropic":
+        return AnthropicModel(model)
+    if provider == "bedrock":
+        return BedrockModel(model, aws_region=aws_region)
+    raise ValueError(f"unknown model provider {provider!r} (expected 'anthropic' or 'bedrock')")
 
 
 def record_calls(conn: psycopg.Connection, run_id: str, calls: list[dict]) -> None:

@@ -4,10 +4,13 @@ import pytest
 from pydantic import BaseModel
 
 from copilot.llm import (
+    BEDROCK_MODEL_IDS,
     PRICES,
     SHARED_PREFIX,
     AnthropicModel,
+    BedrockModel,
     ModelError,
+    build_model,
     cost_usd,
     record_calls,
     totals,
@@ -69,6 +72,29 @@ def test_cache_write_costs_a_quarter_more_than_input():
 def test_a_model_without_a_recorded_price_is_refused():
     with pytest.raises(ValueError, match="no price"):
         AnthropicModel("claude-unknown", client=object())
+    with pytest.raises(ValueError, match="no price"):
+        BedrockModel("claude-unknown", client=object())
+    with pytest.raises(ValueError, match="unknown model provider"):
+        build_model(provider="unknown")
+
+
+@pytest.mark.anyio
+async def test_bedrock_model_sends_bedrock_id_and_logs_logical_model_cost():
+    messages = FakeMessages(response())
+    model = BedrockModel(
+        "claude-haiku-5-5",
+        aws_region="us-east-1",
+        client=SimpleNamespace(messages=messages),
+    )
+    answer, call = await model.parse(
+        node="design", instructions="Design.", content="scenario", schema=Answer
+    )
+    assert answer == Answer(text="hi")
+    assert model.aws_region == "us-east-1"
+    [request] = messages.requests
+    assert request["model"] == BEDROCK_MODEL_IDS["claude-haiku-5-5"]
+    assert call.model == "claude-haiku-5-5"
+    assert call.cost_usd == pytest.approx((120 * 0.10 + 900 * 0.01 + 30 * 0.50) / 1e6)
 
 
 @pytest.mark.anyio

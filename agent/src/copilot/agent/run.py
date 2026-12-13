@@ -18,7 +18,7 @@ from copilot.agent.retrievers import LocalDocsRetriever, StripeDocsRetriever
 from copilot.agent.tools import GatewayToolClient
 from copilot.agent.verify import HttpStripeReader
 from copilot.config import load_settings
-from copilot.llm import DEV_MODEL, PRICES, AnthropicModel, record_calls
+from copilot.llm import DEV_MODEL, PRICES, build_model, record_calls
 
 GATEWAY_URL = "http://127.0.0.1:8765/mcp"
 
@@ -44,7 +44,7 @@ async def run(args: argparse.Namespace) -> dict:
 
                 retriever = LocalDocsRetriever(VectorRetriever(conn, LocalEmbedder()))
             deps = Deps(
-                model=AnthropicModel(args.model),
+                model=build_model(args.model, provider=args.provider, aws_region=args.aws_region),
                 retriever=retriever,
                 tools=tools,
                 operations=Operations(tools),
@@ -67,6 +67,8 @@ def main() -> None:
     parser.add_argument("--execute", action="store_true", help="create the objects in the sandbox")
     parser.add_argument("--retriever", choices=("local", "stripe"), default="local")
     parser.add_argument("--model", choices=sorted(PRICES), default=DEV_MODEL)
+    parser.add_argument("--provider", choices=("anthropic", "bedrock"), default="anthropic")
+    parser.add_argument("--aws-region", default=os.environ.get("AWS_REGION"))
     parser.add_argument("--no-rewrite", action="store_true")
     parser.add_argument("--gateway-url", default=os.environ.get("GATEWAY_URL", GATEWAY_URL))
     args = parser.parse_args()
