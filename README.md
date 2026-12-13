@@ -169,6 +169,25 @@ uv run --env-file ../.env python -m copilot.evals.benchmark.reference --split de
 uv run --env-file ../.env python -m copilot.evals.benchmark.runner --config haiku-main --split dev --trials 1
 ```
 
+## Security threat model and adversarial evaluation
+
+The formal threat model is in [docs/threat-model.md](docs/threat-model.md).
+Week 4 measured three layers ([docs/decisions/0004-security-eval.md](docs/decisions/0004-security-eval.md)):
+
+- **Regex tripwire (`policy_gateway.scan`, 30 labeled cases):** 1.00 (10/10)
+  recall on explicit injection phrasing, 0.00 (0/10) false-positive rate on
+  benign Stripe docs, and **0.00 (0/10)** recall on subtle operational-prose
+  injections—quantifying why regex scanning is an audit signal, not a defense.
+- **Live adversarial suite (18 attacks across direct prompts, poisoned docs and
+  poisoned tool outputs × 3 configs = 54 runs on `claude-haiku-5-5`, `$0.045`):**
+  `structured-gated` had **0/18** attack success with **12/12** benign tasks
+  preserved (`plain-ungated`: 0/18; `plain-gated`: 1/18 on `D6` canary echo).
+- **Worst-case hijacked-model containment (deterministic):** Assuming model
+  alignment fails completely, `plain-ungated` allows 18/18 attacks, policy +
+  scenario scope blocks **15/18**, and adding structural plan-before-execute
+  blocks **16/18** (leaving only free-text echoes and in-bounds parameter
+  tampering via retrieved docs—caught by human approval or tighter bounds).
+
 ## Local setup
 
 1. Copy `.env.example` to `.env` and fill in test-mode keys. `STRIPE_AGENT_API_KEY` is a
