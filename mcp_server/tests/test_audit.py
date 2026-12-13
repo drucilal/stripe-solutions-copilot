@@ -140,3 +140,14 @@ async def test_the_database_refuses_a_second_forwarded_call_with_the_same_key(si
     await sink.record_decision(entry(idempotency_key="key-1", status="replayed"))
     await sink.record_decision(entry())
     await sink.record_decision(entry())
+
+
+async def test_claim_forwarded_is_atomic_on_postgres_partial_index(sink):
+    first = await sink.claim_forwarded(entry(idempotency_key="key-claim"))
+    assert isinstance(first, int)
+    second = await sink.claim_forwarded(entry(idempotency_key="key-claim"))
+    assert second is None
+    # blocked or replayed rows do not collide with the partial index
+    await sink.record_decision(entry(idempotency_key="key-claim-2", status=BLOCKED))
+    claimed_after_block = await sink.claim_forwarded(entry(idempotency_key="key-claim-2"))
+    assert isinstance(claimed_after_block, int)

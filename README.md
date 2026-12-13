@@ -12,11 +12,12 @@ public documentation and test mode.
 
 | Folder | Contents |
 |---|---|
-| `agent/` | Agent service (Python) |
-| `mcp_server/` | Policy gateway: an MCP server that sits in front of another MCP server |
-| `evals/` | Retrieval test set and results; scenario benchmark and injection tests |
-| `web/` | Web app (Next.js) |
-| `docs/decisions/` | Design decision records |
+| `agent/` | Structured LangGraph agent, Anthropic + Amazon Bedrock adapters, benchmark and security runners |
+| `mcp_server/` | Generic MCP policy gateway with default-deny YAML rules, write-ahead Postgres audit and atomic multi-replica idempotency |
+| `evals/` | Retrieval test set, 34-scenario end-state benchmark and adversarial prompt-injection suite |
+| `infra/aws/` | Reference AWS Terraform blueprint (ECS Fargate, RDS Postgres 16, Bedrock IAM, Secrets Manager, CloudWatch) |
+| `docs/decisions/` | Architecture decision records (`0001`–`0005`) |
+| `docs/delivery-kit/` | Enterprise qualification framework, staged pilot & ops runbook, VP Eng architecture memo |
 
 ## Retrieval
 
@@ -83,11 +84,13 @@ policy file to every call.
 - Every call is logged to Postgres before it is forwarded, then updated with the result.
 - Secrets are removed from logs and prompts; tool results are checked for text aimed at
   the model.
-- Writes carry an idempotency key that the gateway checks itself, because Stripe's MCP
-  write tool cannot pass one to Stripe.
+- Writes carry an idempotency key enforced atomically across stateless gateway
+  replicas via Postgres `INSERT ... ON CONFLICT DO NOTHING` (`claim_forwarded`),
+  because Stripe's MCP write tool cannot pass an idempotency key to Stripe.
 
 Why it is built this way, and what the idempotency check does not cover, is in
-[docs/decisions/0002-tool-layer.md](docs/decisions/0002-tool-layer.md).
+[docs/decisions/0002-tool-layer.md](docs/decisions/0002-tool-layer.md) and
+[docs/decisions/0005-aws-bedrock-and-scaling.md](docs/decisions/0005-aws-bedrock-and-scaling.md).
 
 ```
 cd mcp_server
@@ -116,6 +119,7 @@ With the gateway running in another terminal:
 cd agent
 uv run --env-file ../.env python -m copilot.agent.run "A small business wants to ..."            # design and plan only
 uv run --env-file ../.env python -m copilot.agent.run --execute "A small business wants to ..."  # also create the objects
+uv run --env-file ../.env python -m copilot.agent.run --provider bedrock --aws-region us-west-2 "..."  # via Amazon Bedrock IAM
 ```
 
 ## Scenario benchmark
@@ -187,6 +191,26 @@ Week 4 measured three layers ([docs/decisions/0004-security-eval.md](docs/decisi
   scenario scope blocks **15/18**, and adding structural plan-before-execute
   blocks **16/18** (leaving only free-text echoes and in-bounds parameter
   tampering via retrieved docs—caught by human approval or tighter bounds).
+
+## Production scaling, AWS reference deployment & delivery kit
+
+- **Multi-replica idempotency:** `PostgresAuditSink.claim_forwarded()` enforces
+  atomic idempotency across stateless gateway replicas using a Postgres partial
+  unique index (`gateway_audit_idempotency_key_idx`), so horizontal scaling behind a load
+  balancer never double-forwards concurrent retries
+  ([docs/decisions/0005-aws-bedrock-and-scaling.md](docs/decisions/0005-aws-bedrock-and-scaling.md)).
+- **Cloud portability & AWS blueprint:** `agent/src/copilot/llm.py` supports
+  both the direct Anthropic API and **Amazon Bedrock (`BedrockModel`)** over
+  AWS IAM credentials without static API keys. Non-root `Dockerfile`s
+  (`agent/Dockerfile`, `mcp_server/Dockerfile`) and a modular Terraform
+  reference blueprint ([infra/aws/](infra/aws/)) specify multi-replica ECS
+  Fargate, private encrypted RDS PostgreSQL 16, split IAM execution/task roles,
+  Secrets Manager secret isolation, and CloudWatch fail-closed audit alarms
+  (reference IaC only; not provisioned by CI).
+- **Enterprise delivery kit ([docs/delivery-kit/](docs/delivery-kit/)):**
+  - [01-discovery-and-qualification.md](docs/delivery-kit/01-discovery-and-qualification.md): agent vs. deterministic code matrix, security boundary checklist, baseline KPIs and kill criteria.
+  - [02-pilot-and-runbook.md](docs/delivery-kit/02-pilot-and-runbook.md): shadow → HITL → bounded rollout plan and production operations runbook.
+  - [03-executive-architecture-memo.md](docs/delivery-kit/03-executive-architecture-memo.md): VP Engineering summary of architecture, measured trade-offs and remaining production gaps.
 
 ## Local setup
 
