@@ -145,6 +145,11 @@ class BrokenAuditSink(InMemoryAuditSink):
             raise ConnectionError("database is down")
         return await super().record_decision(entry)
 
+    async def claim_forwarded(self, entry):
+        if self.fail_insert:
+            raise ConnectionError("database is down")
+        return await super().claim_forwarded(entry)
+
     async def record_result(self, entry_id, **result):
         if self.fail_update:
             raise ConnectionError("database is down")

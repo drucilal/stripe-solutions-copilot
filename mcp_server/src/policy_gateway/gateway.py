@@ -102,8 +102,9 @@ class Gateway:
         self.require_idempotency_key = require_idempotency_key
         self._clock = clock
         self._tools: dict[str, types.Tool] | None = None
-        # keyed calls run one at a time, so two calls with the same key cannot both
-        # find "no earlier call" and both go upstream
+        # Serializes concurrent retries inside one replica so the second waits
+        # and replays cleanly; claim_forwarded() enforces the atomic lock across
+        # multiple gateway replicas via Postgres's partial unique index.
         self._keyed = anyio.Lock()
 
     async def _upstream_tools(self, refresh: bool = False) -> dict[str, types.Tool]:
@@ -242,11 +243,22 @@ class Gateway:
             forward = outcome.approved
         entry.status = PENDING if forward else BLOCKED
 
-        # The row goes in before the call goes out. If the log cannot be
-        # written, nothing is forwarded: an action nobody can account for later
-        # is worse than a failed call.
+        # The row goes in before the call goes out. For keyed writes, claiming the
+        # unique idempotency slot atomically in the audit store prevents two
+        # concurrent callers or gateway replicas from both forwarding upstream.
         try:
-            entry_id = await self.audit.record_decision(entry)
+            if forward and idempotency_key is not None:
+                entry_id = await self.audit.claim_forwarded(entry)
+                if entry_id is None:
+                    answer = await self._earlier_call(idempotency_key, name, arguments, entry)
+                    if answer is not None:
+                        return answer
+                    return error_result(
+                        "An earlier call with this idempotency key is already in progress. "
+                        "Nothing was sent."
+                    )
+            else:
+                entry_id = await self.audit.record_decision(entry)
         except Exception as error:  # noqa: BLE001 - any failure to log blocks the call
             print(f"policy-gateway: audit write failed: {type(error).__name__}", file=sys.stderr)
             return error_result("The audit log is unavailable, so the call was not forwarded.")

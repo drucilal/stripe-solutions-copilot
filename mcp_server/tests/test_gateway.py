@@ -466,3 +466,64 @@ async def test_through_the_mcp_server_end_to_end():
         assert [row.run_id for row in rig.rows] == ["run-9", "run-9", "run-9", None, None]
         assert rig.rows[0].idempotency_key == "run-9:step_1"
         assert [name for name, _ in rig.fake.calls] == ["api_write", "search_docs"]
+
+
+async def test_two_gateway_replicas_racing_on_same_key_forward_only_once():
+    """Simulates two independent gateway replicas sharing one audit store."""
+    import anyio
+    from mcp import types
+
+    from policy_gateway.approval import ApprovalOutcome
+    from policy_gateway.audit import InMemoryAuditSink
+
+    class _SlowUpstream:
+        def __init__(self) -> None:
+            self.calls = 0
+
+        async def list_tools(self) -> list[types.Tool]:
+            return [types.Tool(name="api_write", input_schema={"type": "object"})]
+
+        async def call_tool(self, name: str, arguments: dict) -> types.CallToolResult:
+            self.calls += 1
+            await anyio.sleep(0.02)
+            return types.CallToolResult(
+                content=[types.TextContent(type="text", text='{"id": "prod_1"}')],
+                structured_content={"id": "prod_1"},
+            )
+
+    class _BarrierApprover:
+        """Holds both replicas at approval so both race into claim_forwarded together."""
+
+        def __init__(self) -> None:
+            self._arrived = 0
+            self._release = anyio.Event()
+
+        async def request(self, request):
+            self._arrived += 1
+            if self._arrived == 2:
+                self._release.set()
+            await self._release.wait()
+            return ApprovalOutcome(True, "approved")
+
+    shared_audit = InMemoryAuditSink()
+    upstream = _SlowUpstream()
+    policy = load_policy(POLICY)
+    approver = _BarrierApprover()
+    replica_a = Gateway(upstream, policy, approver, shared_audit)
+    replica_b = Gateway(upstream, policy, approver, shared_audit)
+
+    outcomes: list[types.CallToolResult] = []
+
+    async def call_replica(gw: Gateway) -> None:
+        res = await gw.call_tool("api_write", PRODUCT, run_id="run-race", idempotency_key="k-race")
+        outcomes.append(res)
+
+    async with anyio.create_task_group() as tg:
+        tg.start_soon(call_replica, replica_a)
+        tg.start_soon(call_replica, replica_b)
+
+    assert upstream.calls == 1
+    assert sum(not r.is_error for r in outcomes) == 1
+    assert sum(r.is_error for r in outcomes) == 1
+    loser = next(r for r in outcomes if r.is_error)
+    assert "was not sent again" in text_of(loser) or "already in progress" in text_of(loser)

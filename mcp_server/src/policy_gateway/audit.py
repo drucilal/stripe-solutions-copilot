@@ -39,6 +39,14 @@ class AuditEntry:
 class AuditSink(Protocol):
     async def record_decision(self, entry: AuditEntry) -> int: ...
 
+    async def claim_forwarded(self, entry: AuditEntry) -> int | None:
+        """Atomically insert a forwarded (`pending`) row for `entry.idempotency_key`.
+
+        Returns the new row id if this caller won the claim, or None if another
+        caller or replica already holds a forwarded row for the same key.
+        """
+        ...
+
     async def record_result(
         self,
         entry_id: int,
@@ -64,6 +72,14 @@ class InMemoryAuditSink:
     async def record_decision(self, entry: AuditEntry) -> int:
         self.rows.append(entry)
         return len(self.rows) - 1
+
+    async def claim_forwarded(self, entry: AuditEntry) -> int | None:
+        if entry.idempotency_key is not None and any(
+            row.idempotency_key == entry.idempotency_key and row.status in FORWARDED
+            for row in self.rows
+        ):
+            return None
+        return await self.record_decision(entry)
 
     async def record_result(self, entry_id: int, **result: Any) -> None:
         for name, value in result.items():
@@ -110,6 +126,31 @@ class PostgresAuditSink:
             },
         )
         return (await cursor.fetchone())[0]
+
+    async def claim_forwarded(self, entry: AuditEntry) -> int | None:
+        row = asdict(entry)
+        cursor = await self._conn.execute(
+            """
+            INSERT INTO gateway_audit
+                (run_id, idempotency_key, tool, kind, decision, rule, reason, approval, method,
+                 path, arguments, arguments_sha256, status, result_summary, result)
+            VALUES
+                (%(run_id)s, %(idempotency_key)s, %(tool)s, %(kind)s, %(decision)s, %(rule)s,
+                 %(reason)s, %(approval)s, %(method)s, %(path)s, %(arguments)s,
+                 %(arguments_sha256)s, %(status)s, %(result_summary)s, %(result)s)
+            ON CONFLICT (idempotency_key)
+                WHERE idempotency_key IS NOT NULL AND status NOT IN ('blocked', 'replayed')
+            DO NOTHING
+            RETURNING id
+            """,
+            {
+                **row,
+                "arguments": Jsonb(entry.arguments),
+                "result": None if entry.result is None else Jsonb(entry.result),
+            },
+        )
+        fetched = await cursor.fetchone()
+        return None if fetched is None else fetched[0]
 
     async def find_forwarded(self, idempotency_key: str) -> AuditEntry | None:
         cursor = await self._conn.execute(
